@@ -1,6 +1,6 @@
 // Reminders from Home Assistant's to-do lists.
 
-// A person's reminders: their own list (`reminders` on the person in config), else the shared one.
+// A person's reminders come from the list in `reminders` on the person in config.
 
 import { provider } from "../../data/home.js";
 import { C } from "../../lib/config.js";
@@ -11,10 +11,8 @@ import { redraw } from "../../lib/redraw.js";
 import { toast } from "../../lib/toast.js";
 import { LINE_ICON } from "./icons.js";
 
-const remEntityOf = (p) => p.reminders ?? C.reminders?.entity;
-
 export function pageReminders(p) {
-  const ent = remEntityOf(p);
+  const ent = p.reminders;
   if (!ent) return "";
   const open = pendingReminders(ent),
     n = C.reminders?.show ?? 2;
@@ -44,7 +42,7 @@ const reminderLine = (it, ent) => {
 const remindersBy = {}; // entity → items
 
 const remindersMissing = new Set();
-export const remEntities = () => [...new Set(C.people.map(remEntityOf).filter(Boolean))];
+export const remEntities = () => [...new Set(C.people.map((p) => p.reminders).filter(Boolean))];
 
 export async function refreshReminders() {
   await Promise.all(

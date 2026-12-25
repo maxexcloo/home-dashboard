@@ -14,10 +14,6 @@ import { pickScene, pxIcon } from "./pixel-weather.js";
 import { skySides } from "./weather.js";
 
 export function openForecastPopup() {
-  const all = C.cities.flatMap((c) => forecasts[c.weather] ?? []);
-  const lo = Math.min(...all.map((f) => f.templow ?? f.temperature));
-  const hi = Math.max(...all.map((f) => f.temperature));
-  const pos = (v) => ((v - lo) / Math.max(1, hi - lo)) * 100;
   const now = new Date();
   // West to east, as on the card (its sky is painted in that order).
   const cities = C.cities.slice().sort((a, b) => utcOffset(a.tz, now) - utcOffset(b.tz, now));
@@ -31,10 +27,16 @@ export function openForecastPopup() {
       <b class="wx2-temp">${round(parseFloat(a.temperature))}°</b>
       <span class="wx2-cond">${esc(label)}${a.humidity != null ? ` · ${round(+a.humidity)}%` : ""}${a.wind_speed != null ? ` · Wind ${round(+a.wind_speed)}` : ""}</span></div>`;
   });
+  // Forecasts differ in length (Met.no's is 6 days), so show the days every city has.
+  const count = Math.min(7, ...cities.map((c) => forecasts[c.weather]?.length || 7));
+  const all = cities.flatMap((c) => (forecasts[c.weather] ?? []).slice(0, count));
+  const lo = Math.min(...all.map((f) => f.templow ?? f.temperature));
+  const hi = Math.max(...all.map((f) => f.temperature));
+  const pos = (v) => ((v - lo) / Math.max(1, hi - lo)) * 100;
   const cols = cities.map((c) => {
     const a = st(c.weather)?.attributes ?? {};
-    const days = (forecasts[c.weather] ?? []).slice(0, 7);
-    return `<div class="wx2-col"><span class="wx2-lbl">${esc(c.label)} · 7 Days</span>${
+    const days = (forecasts[c.weather] ?? []).slice(0, count);
+    return `<div class="wx2-col"><span class="wx2-lbl">${esc(c.label)} · ${count} Days</span>${
       days
         .map((f, i) => {
           const [, flabel] = wx(f.condition);
