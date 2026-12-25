@@ -10,11 +10,11 @@ import { pickScene } from "./pixel-weather.js";
 const WEATHER = {
   sunny: ["sun", "Sunny", "c-orange"],
   "clear-night": ["moon", "Clear", "c-purple"],
-  partlycloudy: ["cloudSun", "Partly cloudy", "c-amber"],
+  partlycloudy: ["cloudSun", "Partly Cloudy", "c-amber"],
   cloudy: ["cloud", "Cloudy", "c-grey"],
   fog: ["cloud", "Foggy", "c-grey"],
   rainy: ["rain", "Rain", "c-blue"],
-  pouring: ["rain", "Heavy rain", "c-blue"],
+  pouring: ["rain", "Heavy Rain", "c-blue"],
   lightning: ["rain", "Storms", "c-purple"],
   "lightning-rainy": ["rain", "Storms", "c-purple"],
   windy: ["wind", "Windy", "c-teal"],
@@ -22,7 +22,7 @@ const WEATHER = {
   snowy: ["snow", "Snow", "c-blue"],
   "snowy-rainy": ["snow", "Sleet", "c-blue"],
   hail: ["snow", "Hail", "c-blue"],
-  exceptional: ["alert", "Severe weather", "c-red"],
+  exceptional: ["alert", "Severe Weather", "c-red"],
 };
 
 export const wx = (s) => WEATHER[s] ?? ["cloud", s ? cap(s) : "—", "c-grey"];

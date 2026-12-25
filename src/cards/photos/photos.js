@@ -28,13 +28,13 @@ function pickMemories(list) {
   const byPref = (a, b) => fav(b) - fav(a) || b.date.localeCompare(a.date);
 
   const onDay = past.filter((m) => dayOffset(m.date, now) === 0).sort(byPref);
-  if (onDay.length) return onDay.map((m) => ({ ...m, kind: "On this day" }));
+  if (onDay.length) return onDay.map((m) => ({ ...m, kind: "On This Day" }));
   const week = past
     .filter((m) => Math.abs(dayOffset(m.date, now)) <= 7)
     .sort(
       (a, b) => Math.abs(dayOffset(a.date, now)) - Math.abs(dayOffset(b.date, now)) || byPref(a, b),
     );
-  if (week.length) return week.slice(0, 6).map((m) => ({ ...m, kind: "This week" }));
+  if (week.length) return week.slice(0, 6).map((m) => ({ ...m, kind: "This Week" }));
   const favs = past.filter(fav);
   return (favs.length ? favs : past)
     .sort(() => Math.random() - 0.5)
@@ -62,7 +62,7 @@ export async function loadMemories() {
 
 function yearsAgo(m) {
   const y = new Date().getFullYear() - +m.date.slice(0, 4);
-  return y <= 0 ? "Earlier this year" : y === 1 ? "1 year ago" : `${y} years ago`;
+  return y <= 0 ? "Earlier This Year" : y === 1 ? "1 Year Ago" : `${y} Years Ago`;
 }
 
 const memDate = (m) =>
@@ -77,7 +77,7 @@ const memLayer = (m, extra = "") =>
 function renderMemory(crossfade = false) {
   const el = $("#memory");
   if (!memories.length) {
-    el.innerHTML = `<div class="mem-empty"><div>${icon("image", 30)}No memories yet<br><span class="meta">Add photos to ${esc(C.memories?.manifest ?? "memories/memories.json")}</span></div></div>`;
+    el.innerHTML = `<div class="mem-empty"><div>${icon("image", 30)}No Memories Yet<br><span class="meta">Add photos to ${esc(C.memories?.manifest ?? "memories/memories.json")}</span></div></div>`;
     return;
   }
   const m = memories[memIndex];

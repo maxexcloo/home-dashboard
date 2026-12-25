@@ -23,13 +23,13 @@ export function pageReminders(p) {
       ? `<button class="jd-more" data-more="${esc(ent)}">+${open.length - n}</button>`
       : "";
   const body = remindersMissing.has(ent)
-    ? `<span class="todo-empty">Not set up yet</span>`
+    ? `<span class="todo-empty">Not Set Up Yet</span>`
     : open.length
       ? open
           .slice(0, n)
           .map((it) => reminderLine(it, ent))
           .join("")
-      : `<span class="todo-empty hand">All clear</span>`;
+      : `<span class="todo-empty hand">All Clear</span>`;
   return `<div class="sec2"><span>${LINE_ICON.reminders}${esc(C.reminders?.title ?? "Reminders")}</span>${more}</div><div class="todo">${body}</div>`;
 }
 
@@ -122,7 +122,7 @@ async function completeReminder(uid, chip, ent) {
     toast("Couldn't update the reminder", false);
     return;
   }
-  toast("Reminder done");
+  toast("Reminder Done");
   setTimeout(refreshReminders, 450);
 }
 

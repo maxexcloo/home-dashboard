@@ -50,9 +50,9 @@ function roomAir(r) {
 // The card: each room's day of CO₂ as a line (on one shared scale, so the rooms compare), its mood word and colour,
 // and its temperature and humidity. (Dust shows in the mood word, "Dusty", when it matters.)
 export const AIR_WORD = {
-  co2: ["Fresh", "Stuffy", "Very stuffy"],
-  pm25: ["Clean", "Dusty", "Very dusty"],
-  voc: ["Fresh", "Stale", "Very stale"],
+  co2: ["Fresh", "Stuffy", "Very Stuffy"],
+  pm25: ["Clean", "Dusty", "Very Dusty"],
+  voc: ["Fresh", "Stale", "Very Stale"],
 };
 
 export const AIR_INK = ["#3f9a43", "#c98a12", "#d63a26"];

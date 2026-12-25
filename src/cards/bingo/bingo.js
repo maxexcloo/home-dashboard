@@ -27,11 +27,11 @@ const BX_WORD = {
   need: ["Paused", "#c76a10"],
   dirty: ["Paused", "#c76a10"],
   stuck: ["Stuck", "#c76a10"],
-  wash: ["Washing mop", "#3a8bc0"],
+  wash: ["Washing Mop", "#3a8bc0"],
   recharge: ["Recharging", "#8a6a10"],
-  home: ["Heading home", "#1f8a4c"],
-  dry: ["Drying mop", "#3a8bc0"],
-  bin: ["Emptying bin", "#8a6a10"],
+  home: ["Heading Home", "#1f8a4c"],
+  dry: ["Drying Mop", "#3a8bc0"],
+  bin: ["Emptying Bin", "#8a6a10"],
 };
 
 const bxClock = (d) =>
@@ -76,27 +76,27 @@ function bxState(s) {
 
 // The short line under the status: the one thing worth knowing.
 function bxLine(k, s) {
-  const where = (s.room || "").toLowerCase();
+  const where = s.room;
   if (k === "vac" || k === "mop" || k === "both") {
     const room = s.room ? `${s.room} · ` : "";
     if (!(s.progress > 3) || !(s.time > 0))
-      return s.room ? `${s.room} · just started` : "Just started";
-    return `${room}home around ${bxClock(Date.now() + ((s.time * (100 - s.progress)) / s.progress) * MIN)}`;
+      return s.room ? `${s.room} · Just Started` : "Just Started";
+    return `${room}Home Around ${bxClock(Date.now() + ((s.time * (100 - s.progress)) / s.progress) * MIN)}`;
   }
-  if (k === "need") return "Waiting for water";
-  if (k === "dirty") return "Dirty water full";
-  if (k === "stuck") return where ? `Stuck in the ${where}` : "Needs a hand";
+  if (k === "need") return "Waiting for Water";
+  if (k === "dirty") return "Dirty Water Full";
+  if (k === "stuck") return where ? `Stuck in the ${where}` : "Needs a Hand";
   if (k === "pause") return where ? `Paused in the ${where}` : "Paused";
-  if (k === "wash") return "Washing its mop";
-  if (k === "recharge") return "Back out when it's charged";
-  if (k === "home") return "On the way back";
+  if (k === "wash") return "Washing Its Mop";
+  if (k === "recharge") return "Back Out When It's Charged";
+  if (k === "home") return "On the Way Back";
   if (k === "dry") {
     const h = num(C.vacuum.dryingLeft);
-    return h > 0 ? `Mop dry by ${bxClock(Date.now() + h * HOUR)}` : "Drying its mop";
+    return h > 0 ? `Mop Dry by ${bxClock(Date.now() + h * HOUR)}` : "Drying Its Mop";
   }
   const end = st(C.vacuum.lastCleanEnd)?.state,
     t = Date.parse(end);
-  return isNaN(t) ? "On the dock" : `Last clean ${bxClock(t)}`;
+  return isNaN(t) ? "On the Dock" : `Last Clean ${bxClock(t)}`;
 }
 
 const bxBattery = (p) =>

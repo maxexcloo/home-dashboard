@@ -11,9 +11,9 @@ const STATUS = {
   connected: ["c-green", "wifi", "Connected"],
   connecting: ["c-amber", "wifi", "Connecting…"],
   disconnected: ["c-red", "wifiOff", "Offline"],
-  auth_failed: ["c-red", "wifiOff", "Auth failed"],
-  mock: ["c-blue", "wifi", "Demo data"],
-  sample: ["c-amber", "wifi", "Sample data · Connecting…"],
+  auth_failed: ["c-red", "wifiOff", "Auth Failed"],
+  mock: ["c-blue", "wifi", "Demo Data"],
+  sample: ["c-amber", "wifi", "Sample Data · Connecting…"],
 };
 
 let offlineTimer = null;
@@ -41,14 +41,14 @@ export function openConnection() {
     "Connection",
     `<div class="detail">
       <div class="facts">
-        <div class="tile fact"><div class="sub">Source</div><b>${useMock ? "Demo data" : provider.status === "sample" ? "Sample data" : "Home Assistant"}</b><span>${esc(useMock ? "mock: true in config.js" : provider.status === "sample" ? `Waiting for ${C.ha.url}` : C.ha.url)}</span></div>
+        <div class="tile fact"><div class="sub">Source</div><b>${useMock ? "Demo Data" : provider.status === "sample" ? "Sample Data" : "Home Assistant"}</b><span>${esc(useMock ? "mock: true in config.js" : provider.status === "sample" ? `Waiting for ${C.ha.url}` : C.ha.url)}</span></div>
         <div class="tile fact"><div class="sub">Status</div><b>${label}</b><span>${new Date().toLocaleTimeString()}</span></div>
-        <div class="tile fact"><div class="sub">Entities found</div><b>${ids.length - missing.length} / ${ids.length}</b><span>${missing.length ? "Some IDs need updating" : "All configured entities present"}</span></div>
+        <div class="tile fact"><div class="sub">Entities Found</div><b>${ids.length - missing.length} / ${ids.length}</b><span>${missing.length ? "Some IDs need updating" : "All configured entities present"}</span></div>
       </div>
-      ${missing.length ? `<div class="sub">Not found in Home Assistant</div><div class="tile missing">${missing.map(esc).join("<br>")}</div>` : ""}
+      ${missing.length ? `<div class="sub">Not Found in Home Assistant</div><div class="tile missing">${missing.map(esc).join("<br>")}</div>` : ""}
       <div class="row-actions">
-        ${useMock ? "" : `<button class="tile action primary" data-act="reconnect">${icon("refresh", 16)}Reconnect now</button>`}
-        <button class="tile action" data-act="reload">${icon("refresh", 16)}Reload dashboard</button>
+        ${useMock ? "" : `<button class="tile action primary" data-act="reconnect">${icon("refresh", 16)}Reconnect Now</button>`}
+        <button class="tile action" data-act="reload">${icon("refresh", 16)}Reload Dashboard</button>
       </div>
     </div>`,
     {

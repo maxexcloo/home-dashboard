@@ -36,7 +36,7 @@ export const personEvents = (p, day = startOfDay()) => plansOf(p, day).filter((e
 
 export const allDayOf = (p, day = startOfDay()) => plansOf(p, day).filter((e) => e.allDay);
 export const sharedFor = (e, p) => (calInfo[e.calendar]?.tag ?? p.name) !== p.name;
-export const whenOf = (e) => (e.allDay ? "All day" : clock24(e.start));
+export const whenOf = (e) => (e.allDay ? "All Day" : clock24(e.start));
 
 // The day as blocks running down, 9am to 10pm (wider when something falls outside),
 // the same scale for both so the columns line up.

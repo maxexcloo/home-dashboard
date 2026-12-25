@@ -549,16 +549,16 @@ function shade(s, front) {
 
 // The timetable under a sign: the next three departures as clock times, with on time or delayed.
 // The first time is bold only once it's within the hour. Tomorrow's services (after a quiet night, say)
-// show as "tomorrow" instead of on time.
+// show as "Tomorrow" instead of on time.
 function fillSched(box, route, now) {
   const next = (route?.deps ?? []).filter((d) => d.at >= now).slice(0, 3);
   const today = new Date(now).toDateString();
   const status = (d) =>
     new Date(d.at).toDateString() !== today
-      ? ["tomorrow", " none"]
+      ? ["Tomorrow", " none"]
       : d.delay > 0
-        ? ["delayed", " late"]
-        : ["on time", ""];
+        ? ["Delayed", " late"]
+        : ["On Time", ""];
   const html = next.length
     ? next
         .map((d, i) => {
@@ -567,7 +567,7 @@ function fillSched(box, route, now) {
           return `<span class="clock${soon ? "" : " later"}">${clock(d.at)}</span><span class="st${cls}">${text}</span>`;
         })
         .join("")
-    : `<span class="clock later">—</span><span class="st none">no service</span>`;
+    : `<span class="clock later">—</span><span class="st none">No Service</span>`;
   if (box._html !== html) box.innerHTML = box._html = html;
 }
 

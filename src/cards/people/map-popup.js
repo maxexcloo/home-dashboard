@@ -67,12 +67,12 @@ export function openMap(focus) {
   ) => `<button class="tile map-row tap c-${e.color} ${e.key === focus ? "on" : ""}" data-k="${e.key}">
       ${avatar(e.src, "sm")}
       <div><b>${esc(e.name)}</b><span>${esc(e.place[0])}${e.place[1] ? ` · ${esc(e.place[1])}` : ""}</span></div>
-      <small>${e.coords ? ago(e.seen) : "No location"}</small></button>`;
+      <small>${e.coords ? ago(e.seen) : "No Location"}</small></button>`;
 
   openModal(
-    "Where is everyone",
+    "Where Is Everyone",
     `<div class="map-wrap">
-      <div class="map" id="map"><div class="map-msg">Loading map…</div></div>
+      <div class="map" id="map"><div class="map-msg">Loading Map…</div></div>
       <div class="map-list">
         <div class="label">Family</div>${entries
           .filter((e) => e.group === "Family")
