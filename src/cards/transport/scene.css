@@ -1,0 +1,1148 @@
+/* The transport card: trains and ferries passing through the home stop. */
+
+/* The transport card (see scene.js). Train on top,
+   ferry below, each half exactly half the card; the track runs right across the middle and the ferry's
+   water fills the bottom edge to edge. Everything here is scoped to #transport. */
+/* The card's padding: --px at the sides, --py at the top and bottom. The scenes' colour, track and water
+   reach out to the card's edges by these same amounts. */
+#trans-card:has(.l3) {
+  --px: 14px;
+  --py: 10px;
+  padding: var(--py) var(--px);
+  display: flex;
+  flex-direction: column;
+}
+#transport:has(.l3) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+#transport .l3 {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+#transport .mono {
+  font:
+    700 11px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#transport .doto {
+  font:
+    900 19px/1 Doto,
+    Silkscreen,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #2f2a25;
+  -webkit-text-stroke: 0.7px currentColor;
+}
+#transport .min {
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: uppercase;
+  color: #4a433c;
+}
+
+/* Sydney line colours: T9 Northern Line red, F3 Parramatta River green. */
+#transport .train-l {
+  --line: #d11f2f;
+}
+#transport .ferry-l {
+  --line: #00774b;
+}
+#transport .mono.c-train {
+  color: #d11f2f;
+}
+#transport .mono.c-ferry {
+  color: #00774b;
+}
+#transport .mode {
+  flex: 0 0 50%;
+  min-height: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 0;
+}
+#transport .mode:first-child {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+#transport .mode + .mode {
+  padding-top: 14px;
+} /* the same gap above "Ferry" as above "Train" */
+
+/* Each side takes the width its sign needs, so long names (Circular Quay, Olympic Park) fit side by side. */
+#transport .sides {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+#transport .side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+#transport .side.r {
+  align-items: flex-end;
+}
+
+/* The destination sign: a cream board with a 4px band of the line colour along its top; 3px above
+   (under the band) and below the name, 5px at the sides. */
+#transport .sign {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  padding: 7px 4px 2.5px;
+  border-radius: 4px;
+  background: #faf7f0;
+  border: 1px solid #cbc2b6;
+  white-space: nowrap;
+  overflow: hidden;
+}
+#transport .sign::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 4px;
+  background: var(--line);
+}
+#transport .sign .doto {
+  font-size: 17px;
+  letter-spacing: 0;
+  word-spacing: -0.3em;
+} /* the pixel font's space is very wide */
+
+/* The timetable box under it, held by two hairline links: the next two departures and their status,
+   lined up from the left. */
+#transport .sched {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 8px;
+  row-gap: 5px;
+  padding: 4px;
+  align-items: baseline;
+  text-align: left;
+  border-radius: 4px;
+  background: #f3eee6;
+  border: 1px solid #e6ded2;
+}
+#transport .sched::before,
+#transport .sched::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  width: 1px;
+  height: 5px;
+  background: #e6ded2;
+}
+#transport .side:not(.r) .sched::before {
+  left: 10px;
+}
+#transport .side:not(.r) .sched::after {
+  left: 46px;
+}
+#transport .side.r .sched::before {
+  right: 10px;
+}
+#transport .side.r .sched::after {
+  right: 46px;
+}
+#transport .sched .clock {
+  font:
+    700 14px/1 "Space Mono",
+    ui-monospace,
+    monospace;
+  color: #3b352f;
+}
+#transport .sched .clock.later {
+  font-weight: 400;
+  font-size: 13px;
+  color: #8a8178;
+}
+#transport .sched .st {
+  font:
+    700 10px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  word-spacing: -0.25em;
+  color: #3d7a1c;
+  white-space: nowrap;
+}
+#transport .sched .st.late {
+  color: #a85a07;
+}
+#transport .sched .st.none {
+  color: #a39a90;
+}
+
+/* The scenes. */
+#transport .shared {
+  position: relative;
+  height: 36px;
+  overflow: hidden;
+  flex: none;
+}
+#transport .shared .place {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: block;
+  z-index: 2;
+}
+#transport .shared .tr-ground {
+  bottom: 2px;
+}
+#transport .shared .tr-vehicle {
+  transition: none;
+}
+#transport .gone {
+  display: none !important;
+}
+#transport .bubble.hush {
+  visibility: hidden;
+} /* under a sooner one's bubble (scene.js) */
+
+/* Where two services overlap on a scene (one passing another), the one behind goes into shade (scene.js
+   draws a darkened copy of it, faded out from the overlap), and is a little paler, as if further away; the one in
+   front casts a soft shadow onto it. Only the vehicles' own pixels darken, nothing spills outside them. */
+#transport .tr-vehicle .shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#transport .tr-vehicle .shade .tr-body {
+  position: absolute;
+  inset: 0;
+  filter: brightness(0.7) saturate(0.85);
+}
+#transport .tr-vehicle.dim > .tr-body {
+  filter: saturate(0.75) contrast(0.92) brightness(1.03);
+}
+#transport .tr-vehicle.front > .tr-body {
+  filter: drop-shadow(var(--sx, 0) 0 3px rgba(46, 32, 20, 0.3));
+}
+
+/* The track runs right across the card: rail and sleepers on a grassy bank, which lifts everything 6px. */
+#transport .mode > .shared.train:last-child {
+  margin: auto calc(-1 * var(--px)) 0;
+}
+#transport .shared.train {
+  --rise: 6px;
+  height: 68px;
+} /* room for the station with the T on top */
+#transport .shared.train .place {
+  bottom: calc(2px + var(--rise));
+}
+#transport .shared.train .tr-ground {
+  bottom: 0;
+  height: 12px;
+  background:
+    linear-gradient(#7d776f, #7d776f) 0 0 / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, #a58560 0 3px, transparent 3px 7px) 0 2px / 100% 2px no-repeat,
+    repeating-linear-gradient(
+        90deg,
+        #b8da9a 0 2px,
+        #a7cf86 2px 6px,
+        #8dbb6b 6px 8px,
+        #a7cf86 8px 12px,
+        #c3e0a6 12px 14px,
+        #a7cf86 14px 18px
+      )
+      0 4px / 100% 2px no-repeat,
+    repeating-linear-gradient(
+        90deg,
+        #a7cf86 0 8px,
+        #93c272 8px 10px,
+        #a7cf86 10px 16px,
+        #9ac777 16px 18px
+      )
+      0 6px / 100% 2px no-repeat,
+    repeating-linear-gradient(
+        90deg,
+        #93c272 0 4px,
+        #86b765 4px 6px,
+        #93c272 6px 12px,
+        #7fae5f 12px 14px
+      )
+      0 8px / 100% 4px no-repeat;
+}
+
+/* The water runs out to the card's edges and down to its bottom, in solid bands with pale ripples
+   drifting along; the surface line, wake and splash are the same blues. */
+#transport .shared.ferry:last-child {
+  height: 62px;
+  margin: auto calc(-1 * var(--px)) calc(-1 * var(--py) - 6px);
+}
+#transport .shared.ferry:last-child::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='6' shape-rendering='crispEdges'%3E%3Cpath fill='%23b7dbf3' d='M0 0h32v1h-32zM0 1h4v1h-4zM10 1h15v1h-15zM29 1h3v1h-3zM12 3h6v1h-6z'/%3E%3Cpath fill='%23cde8f9' d='M4 1h6v1h-6zM25 1h4v1h-4z'/%3E%3Cpath fill='%23a8d2ef' d='M0 2h32v1h-32zM0 3h12v1h-12zM18 3h14v1h-14zM24 5h5v1h-5z'/%3E%3Cpath fill='%239ac9eb' d='M0 4h32v1h-32zM0 5h24v1h-24zM29 5h3v1h-3z'/%3E%3C/svg%3E")
+    0 0 / 64px 12px repeat-x;
+  animation: water-drift 9s steps(32) infinite linear;
+}
+@keyframes water-drift {
+  to {
+    background-position: -64px 0;
+  }
+}
+#transport .shared.ferry:last-child .tr-ground {
+  bottom: 12px;
+}
+#transport .shared.ferry:last-child .place {
+  bottom: 10px;
+}
+
+/* The surface: a soft band that fades in from the wash above and deepens into the water, a touch lighter
+   than the water so the edge still reads. */
+#transport .shared.ferry .tr-calm {
+  height: 4px;
+  background: linear-gradient(rgba(206, 232, 249, 0.45), #cbe6f8 45%, #b7dbf3);
+}
+#transport .shared.ferry .tr-wake {
+  height: 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='4' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffffff' d='M6 0h2v1h-2zM19 1h1v1h-1zM2 3h3v1h-3zM14 3h2v1h-2z'/%3E%3Cpath fill='%23a8d2ef' d='M5 1h4v1h-4zM3 2h8v1h-8zM18 2h3v1h-3z'/%3E%3Cpath fill='%23b7dbf3' d='M0 3h2v1h-2zM5 3h9v1h-9zM16 3h8v1h-8z'/%3E%3C/svg%3E")
+    0 0 / 48px 8px repeat-x;
+  background-color: transparent;
+  animation: wake-roll 3s steps(24) infinite linear;
+}
+#transport .shared.ferry .tr-wake.l {
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.25), #000 55%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.25), #000 55%);
+}
+#transport .shared.ferry .tr-wake.r {
+  -webkit-mask-image: linear-gradient(270deg, rgba(0, 0, 0, 0.25), #000 55%);
+  mask-image: linear-gradient(270deg, rgba(0, 0, 0, 0.25), #000 55%);
+  animation-direction: reverse;
+}
+@keyframes wake-roll {
+  to {
+    background-position: -48px 0;
+  }
+}
+
+/* A little spray at a ferry's stern (bigger as it pulls away), and wind trailing a train. */
+#transport .splash {
+  position: absolute;
+  width: 16px;
+  height: 12px;
+  bottom: 12px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='6' shape-rendering='crispEdges'%3E%3Cpath fill='%239ccbed' d='M10 0h1v1h-1zM13 0h1v1h-1zM16 0h1v1h-1zM23 0h1v1h-1zM9 1h1v1h-1zM14 1h1v1h-1zM17 2h1v1h-1zM22 2h1v1h-1z'/%3E%3Cpath fill='%23b7dbf3' d='M10 2h1v1h-1zM13 2h1v1h-1zM10 3h4v1h-4zM2 4h4v1h-4zM10 4h4v1h-4zM19 4h2v1h-2zM1 5h6v1h-6zM9 5h6v1h-6zM17 5h6v1h-6z'/%3E%3Cpath fill='%23ffffff' d='M11 2h2v1h-2zM3 3h2v1h-2z'/%3E%3C/svg%3E")
+    0 0 / 48px 12px no-repeat;
+  animation: splash 0.9s steps(3) infinite;
+}
+#transport .splash.big {
+  transform: scale(1.7);
+  transform-origin: 50% 100%;
+  animation-duration: 0.6s;
+}
+@keyframes splash {
+  to {
+    background-position: -48px 0;
+  }
+}
+#transport .windbit {
+  position: absolute;
+  width: 22px;
+  height: 12px;
+  bottom: calc(9px + var(--rise, 0px));
+  pointer-events: none;
+}
+#transport .windbit i {
+  position: absolute;
+  height: 2px;
+  background: #cfc7bb;
+  animation: wind-l 1.2s steps(6) infinite;
+}
+#transport .windbit.r i {
+  animation-name: wind-r;
+}
+#transport .windbit i:nth-child(1) {
+  top: 0;
+  width: 9px;
+}
+#transport .windbit i:nth-child(2) {
+  top: 5px;
+  width: 13px;
+  animation-delay: -0.4s;
+}
+#transport .windbit i:nth-child(3) {
+  top: 10px;
+  width: 7px;
+  animation-delay: -0.8s;
+}
+#transport .windbit.l i {
+  right: 0;
+}
+#transport .windbit.r i {
+  left: 0;
+}
+@keyframes wind-l {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-10px);
+    opacity: 0;
+  }
+}
+@keyframes wind-r {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(10px);
+    opacity: 0;
+  }
+}
+
+/* The minutes to go over each vehicle, in a dark bubble like a platform board; the number blinks when
+   it's close (blinkUnderMins in config.js). */
+#transport .bubble {
+  position: absolute;
+  isolation: isolate;
+  -webkit-font-smoothing: antialiased;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  box-sizing: border-box;
+  height: 25px;
+  padding: 4px 7px 3px;
+  border-radius: 5px;
+  background: #2f2a25;
+  white-space: nowrap;
+}
+#transport .bubble .doto {
+  color: #f2c14e;
+  font-size: 18px;
+  -webkit-text-stroke: 0.6px currentColor;
+} /* the same size as the Sydney / Seoul labels */
+
+/* Further out (amberUnderMins in config.js), the number is the same soft white as "MIN"; closer, it turns amber. */
+#transport .bubble.far .doto {
+  color: #e8dcc4;
+} /* the same as "MIN" */
+
+/* "NOW" on its own sits in the middle of the bubble. */
+#transport .bubble.now {
+  justify-content: center;
+  align-items: center;
+  padding: 0.5px 6.8px 0 9.7px;
+} /* the same 25px height as the others (every bubble is), the word centred in it */
+
+/* the pixel font leaves extra space after the W, so a little more on the left evens out the letters */
+#transport .bubble .min {
+  color: #e8dcc4;
+  font:
+    600 10px/1 -apple-system,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  padding-bottom: 2px;
+}
+#transport .bubble.soon .doto {
+  animation: bubble-blink 1.2s steps(1) infinite;
+}
+@keyframes bubble-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* The tail overlaps the bubble by a pixel, so no light seam shows between them when the page is scaled. */
+#transport .bubble::after {
+  content: "";
+  position: absolute;
+  left: calc(50% + var(--tail, 0px));
+  top: calc(100% - 1px);
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top: 6px solid #2f2a25;
+}
+
+/* Off to one side, the tail is an angled point leaning toward the vehicle. */
+#transport .bubble.tail-l::after {
+  transform: none;
+  border-left-width: 0;
+  border-right-width: 10px;
+  border-top-width: 7px;
+}
+#transport .bubble.tail-r::after {
+  transform: translateX(-100%);
+  border-right-width: 0;
+  border-left-width: 10px;
+  border-top-width: 7px;
+}
+
+/* Asleep for the night (no more ferries today; no train for three hours): Z's drift up just right of the
+   T or F roundel, and Kirby sleeps on the grass bank by the station. */
+#transport .sleeper {
+  position: absolute;
+  left: 44px;
+  bottom: 12px;
+  display: none;
+  z-index: 1;
+} /* sitting on the rail */
+#transport .zzz.kz {
+  left: 64px;
+  bottom: 26px;
+} /* Kirby's own Z's, drifting up from its head */
+#transport .mode.asleep .zzz.kz {
+  display: block;
+}
+#transport .mode.asleep .sleeper {
+  display: block;
+}
+#transport .mode {
+  position: relative;
+}
+#transport .zzz {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  display: none;
+  pointer-events: none;
+  z-index: 4;
+}
+#transport .zzz.on {
+  display: block;
+}
+#transport .zzz i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  opacity: 0;
+  animation: zzz-up 4.5s linear infinite;
+}
+#transport .zzz i svg {
+  display: block;
+}
+
+/* A longer drift, so the three Z's (a third of the way apart) have space between them. */
+@keyframes zzz-up {
+  0% {
+    transform: translate(0, 2px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(14px, -32px);
+    opacity: 0;
+  }
+}
+
+/* Time of day (a class on #transport): a wash of colour behind
+   each scene, clear at the top and deepening toward the grass or water. */
+#transport[class*="tod-"] .shared {
+  background: linear-gradient(to bottom, transparent, var(--wash) 92%);
+}
+#transport.tod-morning .shared.train {
+  --wash: rgba(214, 236, 190, 0.7);
+}
+#transport.tod-morning .shared.ferry {
+  --wash: rgba(205, 230, 246, 0.75);
+}
+#transport.tod-day .shared.train {
+  --wash: rgba(190, 225, 160, 0.75);
+}
+#transport.tod-day .shared.ferry {
+  --wash: rgba(176, 214, 242, 0.8);
+}
+#transport.tod-golden .shared.train {
+  --wash: rgba(249, 211, 160, 0.75);
+}
+#transport.tod-golden .shared.ferry {
+  --wash: rgba(247, 196, 168, 0.75);
+}
+#transport.tod-dusk .shared.train {
+  --wash: rgba(214, 190, 232, 0.75);
+}
+#transport.tod-dusk .shared.ferry {
+  --wash: rgba(196, 184, 236, 0.8);
+}
+#transport.tod-night .shared.train {
+  --wash: rgba(70, 84, 132, 0.55);
+}
+#transport.tod-night .shared.ferry {
+  --wash: rgba(52, 72, 128, 0.6);
+}
+
+/* Full colour: the same washes, fully opaque and reaching their full colour a little over halfway down
+   the scene, so the colour behind the grass and water is solid. */
+#transport.full[class*="tod-"] .shared {
+  background: linear-gradient(to bottom, transparent, var(--full) 58%);
+}
+#transport.full.tod-morning .shared.train {
+  --full: #cfe8b2;
+}
+#transport.full.tod-morning .shared.ferry {
+  --full: #c4e2f7;
+}
+#transport.full.tod-day .shared.train {
+  --full: #addb8c;
+}
+#transport.full.tod-day .shared.ferry {
+  --full: #96cbf0;
+}
+#transport.full.tod-golden .shared.train {
+  --full: #f7c88c;
+}
+#transport.full.tod-golden .shared.ferry {
+  --full: #f4b593;
+}
+#transport.full.tod-dusk .shared.train {
+  --full: #c9aee8;
+}
+#transport.full.tod-dusk .shared.ferry {
+  --full: #ab9fe9;
+}
+#transport.full.tod-night .shared.train {
+  --full: #3f4c82;
+}
+#transport.full.tod-night .shared.ferry {
+  --full: #2f4583;
+}
+
+/* Soft colour to the top: each half of the card is washed edge to edge, faint at its top and deepening to
+   the full colour at the grass or water. */
+#transport.tall .mode {
+  isolation: isolate;
+}
+#transport.tall .mode::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: calc(-1 * var(--px));
+  right: calc(-1 * var(--px));
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    transparent 14%,
+    color-mix(in srgb, var(--top, var(--full)) 28%, transparent) 40%,
+    color-mix(in srgb, color-mix(in srgb, var(--top, var(--full)), var(--full)) 55%, transparent)
+      62%,
+    color-mix(in srgb, var(--full) 75%, transparent) 82%,
+    color-mix(in srgb, var(--full) 85%, transparent)
+  );
+} /* clear at the very top, then a soft sky tint (--top) melting through a blend of the two into the ground colour low down */
+#transport.tall .mode:first-child::before {
+  top: calc(-1 * var(--py));
+} /* up to the card's top edge */
+#transport.tall .mode + .mode::before {
+  bottom: calc(-1 * var(--py));
+} /* down to the card's bottom edge */
+#transport.tall .shared {
+  background: none !important;
+}
+
+/* Soft colour to the top, by time of day: --top tints the upper part, --full the colour at the grass
+   (train) or water (ferry). */
+#transport.tall.tod-dawn .mode {
+  --top: #f0b4ca;
+}
+#transport.tall.tod-dawn .train-l {
+  --full: #cdb2de;
+}
+#transport.tall.tod-dawn .ferry-l {
+  --full: #b8b5e6;
+}
+#transport.tall.tod-sunrise .mode {
+  --top: #fcc394;
+}
+#transport.tall.tod-sunrise .train-l {
+  --full: #ebc676;
+}
+#transport.tall.tod-sunrise .ferry-l {
+  --full: #f1b38f;
+}
+#transport.tall.tod-morning .mode {
+  --top: #f7d97e;
+}
+#transport.tall.tod-morning .train-l {
+  --full: #bfdf9c;
+}
+#transport.tall.tod-morning .ferry-l {
+  --full: #addaf4;
+}
+
+/* Day: a soft blue sky that lingers at the top of each half, then eases
+   smoothly into its own colour, a softer green for the train and the water's blue for the ferry. */
+#transport.tall.tod-day .train-l {
+  --full: #bcd99c;
+}
+#transport.tall.tod-day .ferry-l {
+  --full: #7ebde6;
+}
+#transport.tall.tod-day .mode::before {
+  background: linear-gradient(
+    to bottom,
+    color-mix(
+        in srgb,
+        color-mix(in srgb, var(--day-sky, #bcd9ef) 100%, var(--full)) 80%,
+        transparent
+      )
+      0%,
+    color-mix(
+        in srgb,
+        color-mix(in srgb, var(--day-sky, #bcd9ef) 100%, var(--full)) 80%,
+        transparent
+      )
+      5.9%,
+    color-mix(
+        in srgb,
+        color-mix(in srgb, var(--day-sky, #bcd9ef) 100%, var(--full)) 79%,
+        transparent
+      )
+      11.7%,
+    color-mix(
+        in srgb,
+        color-mix(in srgb, var(--day-sky, #bcd9ef) 100%, var(--full)) 79%,
+        transparent
+      )
+      17.6%,
+    color-mix(
+        in srgb,
+        color-mix(in srgb, var(--day-sky, #bcd9ef) 97%, var(--full)) 79%,
+        transparent
+      )
+      23.4%,
+    color-mix(
+        in srgb,
+        color-mix(in srgb, var(--day-sky, #bcd9ef) 90%, var(--full)) 78%,
+        transparent
+      )
+      29.3%,
+    color-mix(
+        in srgb,
+        color-mix(in srgb, var(--day-sky, #bcd9ef) 80%, var(--full)) 78%,
+        transparent
+      )
+      35.1%,
+    color-mix(
+        in srgb,
+        color-mix(in srgb, var(--day-sky, #bcd9ef) 68%, var(--full)) 78%,
+        transparent
+      )
+      41%,
+    color-mix(
+        in srgb,
+        color-mix(in srgb, var(--day-sky, #bcd9ef) 55%, var(--full)) 77%,
+        transparent
+      )
+      46.9%,
+    color-mix(
+        in srgb,
+        color-mix(in srgb, var(--day-sky, #bcd9ef) 42%, var(--full)) 77%,
+        transparent
+      )
+      52.7%,
+    color-mix(
+        in srgb,
+        color-mix(in srgb, var(--day-sky, #bcd9ef) 29%, var(--full)) 76%,
+        transparent
+      )
+      58.6%,
+    color-mix(
+        in srgb,
+        color-mix(in srgb, var(--day-sky, #bcd9ef) 18%, var(--full)) 76%,
+        transparent
+      )
+      64.4%,
+    color-mix(in srgb, color-mix(in srgb, var(--day-sky, #bcd9ef) 8%, var(--full)) 76%, transparent)
+      70.3%,
+    color-mix(in srgb, color-mix(in srgb, var(--day-sky, #bcd9ef) 2%, var(--full)) 75%, transparent)
+      76.1%,
+    color-mix(in srgb, color-mix(in srgb, var(--day-sky, #bcd9ef) 0%, var(--full)) 75%, transparent)
+      82%,
+    color-mix(in srgb, var(--full) 85%, transparent) 100%
+  );
+}
+
+/* Golden hour and sunset in one: honey light up top, warming to apricot on the grass and rose on the water. */
+#transport.tall.tod-sunset .mode {
+  --top: #ffd08a;
+}
+#transport.tall.tod-sunset .train-l {
+  --full: #f5b48e;
+}
+#transport.tall.tod-sunset .ferry-l {
+  --full: #eea6b4;
+}
+#transport.tall.tod-dusk .mode {
+  --top: #e3c8ec;
+}
+#transport.tall.tod-dusk .train-l {
+  --full: #c9aee8;
+}
+#transport.tall.tod-dusk .ferry-l {
+  --full: #ab9fe9;
+}
+#transport.tall.tod-evening .mode {
+  --top: #bcc6ee;
+}
+#transport.tall.tod-evening .train-l {
+  --full: #8494d4;
+}
+#transport.tall.tod-evening .ferry-l {
+  --full: #7088d6;
+}
+#transport.tall.tod-night .mode {
+  --top: #6a7299;
+}
+#transport.tall.tod-night .train-l {
+  --full: #343e6a;
+}
+#transport.tall.tod-night .ferry-l {
+  --full: #263868;
+}
+
+/* After dark (a "lit" class on #transport, with dusk, evening and night): the trains' windows are lit a
+   warm yellow, and each ferry carries a soft glow of light above and behind it. */
+#transport.lit .tr-body .win {
+  fill: #ffe34d;
+}
+
+/* ...and the trains turn a warm taupe: it stands out against the evening blues, and is dark enough for the
+   bright windows to glow. */
+#transport.lit .shared.train .tr-body .b-s {
+  fill: #8f8373;
+}
+#transport.lit .shared.train .tr-body .b-S {
+  fill: #6f6556;
+}
+#transport.lit .shared.train .tr-body .b-y {
+  fill: #c98a3a;
+}
+
+/* The water is a little darker after dark. */
+#transport.lit .shared.ferry:last-child::before,
+#transport.lit .shared.ferry .tr-wake,
+#transport.lit .shared.ferry .splash {
+  filter: brightness(0.82) saturate(1.1);
+}
+#transport .tr-vehicle.ferry-v {
+  isolation: isolate;
+}
+
+/* After dark a ferry's cabin windows are lit (the yellow above), with a faint warm halo around the cabin and
+   their light shimmering on the water below the hull. */
+#transport.lit .tr-vehicle.ferry-v::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -4px;
+  right: -4px;
+  bottom: 6px;
+  height: 18px;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 55%,
+    rgba(255, 220, 140, 0.32),
+    transparent 70%
+  );
+  filter: blur(3px);
+}
+#transport.lit .tr-vehicle.ferry-v::after {
+  content: "";
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  top: 100%;
+  height: 5px;
+  pointer-events: none;
+  background: repeating-linear-gradient(rgba(255, 220, 120, 0.55) 0 1px, transparent 1px 2px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+  animation: ferry-glint 1.6s steps(4) infinite;
+}
+@keyframes ferry-glint {
+  0%,
+  100% {
+    opacity: 0.9;
+    transform: scaleX(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scaleX(0.8) translateX(1px);
+  }
+}
+
+/* After dark, the lights at the home stop: warm light that's brightest at the lamp and fades as it falls. At the
+   station, a cone from the footbridge ceiling over the bench; at the wharf, one from each end of the canopy,
+   shining out sideways over the water. */
+#transport .lamp {
+  position: absolute;
+  z-index: 3;
+  display: none;
+  pointer-events: none;
+  filter: blur(2px);
+} /* soft: the triangle is drawn in ::before and blurred here, so the edges melt into the night */
+#transport.lit .lamp {
+  display: block;
+}
+#transport.lit .wlamp {
+  fill: #ffe34d;
+}
+#transport .lamp.down::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    rgba(255, 232, 150, 0.9),
+    rgba(255, 228, 140, 0.55) 18%,
+    rgba(255, 228, 140, 0.28) 42%,
+    rgba(255, 228, 140, 0.12) 68%,
+    rgba(255, 228, 140, 0.04) 88%,
+    rgba(255, 228, 140, 0)
+  );
+  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+}
+#transport .lamp.out-l::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to left,
+    rgba(255, 232, 150, 0.9),
+    rgba(255, 228, 140, 0.55) 18%,
+    rgba(255, 228, 140, 0.28) 42%,
+    rgba(255, 228, 140, 0.12) 68%,
+    rgba(255, 228, 140, 0.04) 88%,
+    rgba(255, 228, 140, 0)
+  );
+  clip-path: polygon(100% 44%, 100% 56%, 0 100%, 0 0);
+}
+#transport .lamp.out-r::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    rgba(255, 232, 150, 0.9),
+    rgba(255, 228, 140, 0.55) 18%,
+    rgba(255, 228, 140, 0.28) 42%,
+    rgba(255, 228, 140, 0.12) 68%,
+    rgba(255, 228, 140, 0.04) 88%,
+    rgba(255, 228, 140, 0)
+  );
+  clip-path: polygon(0 44%, 0 56%, 100% 100%, 100% 0);
+}
+
+/* After dark the surface is dimmer too, fading the same way into the darker water. */
+#transport.lit .shared.ferry .tr-calm {
+  background: linear-gradient(rgba(160, 190, 216, 0.45), #a3c0d9 45%, #96b4c7);
+}
+
+/* Rain (a "rain" class on #transport, from the weather): white-ish slanted pixel streaks falling in the coloured part
+   of the background, in two layers, a nearer quicker one and a fainter slower one; the colour wash greys over by day; and drops
+   land as little splashes that spread and fade on the water and the grass. */
+#transport.rain .mode {
+  isolation: isolate;
+}
+#transport.rain .mode::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: calc(-1 * var(--px));
+  right: calc(-1 * var(--px));
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' shape-rendering='crispEdges' fill='%23ffffff' fill-opacity='.85'%3E%3Crect x='6' y='1' width='1' height='3'/%3E%3Crect x='5' y='4' width='1' height='3'/%3E%3Crect x='4' y='7' width='1' height='3'/%3E%3Crect x='23' y='13' width='1' height='3'/%3E%3Crect x='22' y='16' width='1' height='3'/%3E%3Crect x='21' y='19' width='1' height='3'/%3E%3Crect x='36' y='4' width='1' height='3'/%3E%3Crect x='35' y='7' width='1' height='3'/%3E%3Crect x='34' y='10' width='1' height='3'/%3E%3Crect x='14' y='26' width='1' height='3'/%3E%3Crect x='13' y='29' width='1' height='3'/%3E%3Crect x='12' y='32' width='1' height='3'/%3E%3Crect x='31' y='29' width='1' height='3'/%3E%3Crect x='30' y='32' width='1' height='3'/%3E%3Crect x='29' y='35' width='1' height='3'/%3E%3C/svg%3E")
+      0 0 / 40px 40px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='45' shape-rendering='crispEdges' fill='%23ffffff' fill-opacity='.5'%3E%3Crect x='5' y='6' width='1' height='3'/%3E%3Crect x='4' y='9' width='1' height='3'/%3E%3Crect x='19' y='20' width='1' height='3'/%3E%3Crect x='18' y='23' width='1' height='3'/%3E%3Crect x='11' y='34' width='1' height='3'/%3E%3Crect x='10' y='37' width='1' height='3'/%3E%3Crect x='26' y='37' width='1' height='3'/%3E%3Crect x='25' y='40' width='1' height='3'/%3E%3C/svg%3E")
+      0 0 / 30px 45px;
+  animation: rain-fall 1.2s linear infinite;
+  -webkit-mask-image: linear-gradient(transparent 35%, #000 72%);
+  mask-image: linear-gradient(transparent 35%, #000 72%);
+} /* only where the colour gathers, low down */
+#transport.rain .mode:first-child::after {
+  top: calc(-1 * var(--py));
+}
+#transport.rain .mode + .mode::after {
+  bottom: calc(-1 * var(--py));
+}
+@keyframes rain-fall {
+  to {
+    background-position:
+      -40px 120px,
+      -30px 90px;
+  }
+} /* down and a little left, along the slant (one across for three down) */
+
+/* After dark the drops are dimmer, so they don't glare against the night. */
+#transport.rain.lit .mode::after {
+  opacity: 0.6;
+}
+
+/* Two looks for now: a rainy day (any time before dark, the wash greyed over) and a rainy night (the
+   night colours, with fainter rain). */
+#transport.tall.rain:not(.lit) .mode {
+  --top: #d3dae2;
+}
+#transport.tall.rain:not(.lit) .train-l {
+  --full: #b7c6b4;
+}
+#transport.tall.rain:not(.lit) .ferry-l {
+  --full: #a9bdd0;
+}
+#transport.tall.rain:not(.lit) .mode {
+  --day-sky: #d3dae2;
+} /* the daytime sky goes grey in the rain too */
+
+/* The splashes: a drop lands as a dot, then two pixels spread out either side and fade. */
+#transport .rip {
+  position: absolute;
+  width: 2px;
+  height: 1px;
+  display: none;
+  pointer-events: none;
+  z-index: 1;
+  animation: rip 1.7s steps(6) infinite;
+}
+#transport .shared.ferry .rip {
+  margin-bottom: 4px;
+  color: #ffffff;
+}
+#transport .shared.train .rip {
+  color: #e6f2da;
+  margin-bottom: 5px;
+}
+#transport.rain .rip {
+  display: block;
+}
+#transport .rip::before,
+#transport .rip::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 1px;
+  background: currentColor;
+  animation: inherit;
+}
+#transport .rip::before {
+  animation-name: rip-l;
+}
+#transport .rip::after {
+  animation-name: rip-r;
+}
+@keyframes rip {
+  0% {
+    background: currentColor;
+  }
+  18%,
+  100% {
+    background: transparent;
+  }
+}
+@keyframes rip-l {
+  0%,
+  15% {
+    opacity: 0;
+    transform: none;
+  }
+  20% {
+    opacity: 1;
+    transform: translateX(-2px);
+  }
+  70% {
+    opacity: 0.7;
+    transform: translateX(-5px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-7px);
+  }
+}
+@keyframes rip-r {
+  0%,
+  15% {
+    opacity: 0;
+    transform: none;
+  }
+  20% {
+    opacity: 1;
+    transform: translateX(2px);
+  }
+  70% {
+    opacity: 0.7;
+    transform: translateX(5px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(7px);
+  }
+}
+
+/* Stars in the night sky (evening and night, when it isn't raining): white pixel dots, a few bigger ones,
+   only in the coloured sky low down (not behind the signs at the top), twinkling softly in two layers. */
+#transport.tall:is(.tod-evening, .tod-night):not(.rain) .mode::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: calc(-1 * var(--px));
+  right: calc(-1 * var(--px));
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='60' shape-rendering='crispEdges' fill='%23ffffff' fill-opacity='.9'%3E%3Crect x='7' y='9' width='2' height='2'/%3E%3Crect x='52' y='4' width='1' height='1'/%3E%3Crect x='33' y='27' width='1' height='1'/%3E%3Crect x='71' y='22' width='2' height='2'/%3E%3Crect x='15' y='44' width='1' height='1'/%3E%3Crect x='60' y='49' width='1' height='1'/%3E%3Crect x='84' y='38' width='1' height='1'/%3E%3Crect x='42' y='55' width='1' height='1'/%3E%3C/svg%3E")
+      0 0 / 90px 60px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='80' shape-rendering='crispEdges' fill='%23ffffff' fill-opacity='.55'%3E%3Crect x='22' y='15' width='1' height='1'/%3E%3Crect x='97' y='8' width='1' height='1'/%3E%3Crect x='64' y='36' width='2' height='2'/%3E%3Crect x='5' y='60' width='1' height='1'/%3E%3Crect x='113' y='52' width='1' height='1'/%3E%3Crect x='41' y='71' width='1' height='1'/%3E%3Crect x='80' y='66' width='1' height='1'/%3E%3C/svg%3E")
+      0 0 / 130px 80px;
+  /* low down only, and none right around the wharf and station, so no star crowds the T or F roundel */
+  -webkit-mask-image:
+    linear-gradient(transparent 50%, #000 74%),
+    linear-gradient(90deg, #000 34%, transparent 39%, transparent 61%, #000 66%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(transparent 50%, #000 74%),
+    linear-gradient(90deg, #000 34%, transparent 39%, transparent 61%, #000 66%);
+  mask-composite: intersect;
+  animation: stars-twinkle 3.2s steps(2) infinite;
+}
+#transport.tall .mode:first-child::after {
+  top: calc(-1 * var(--py));
+}
+#transport.tall .mode + .mode::after {
+  bottom: calc(-1 * var(--py));
+}
+@keyframes stars-twinkle {
+  50% {
+    opacity: 0.6;
+  }
+}

@@ -1,0 +1,21 @@
+[
+  {
+    "file": "dog-beach.svg",
+    "date": "2025-10-21",
+    "caption": "First swim at the beach",
+    "tags": ["Dog"]
+  },
+  {
+    "file": "harbour-sunset.svg",
+    "date": "2024-10-21",
+    "caption": "Sunset from the ferry",
+    "tags": []
+  },
+  {
+    "file": "dog-park.svg",
+    "date": "2023-10-21",
+    "caption": "Playing in the park",
+    "tags": ["Dog"]
+  },
+  { "file": "dog-sofa.svg", "date": "2025-06-14", "caption": "Sofa naps", "tags": ["Dog"] }
+]

@@ -1,0 +1,58 @@
+# Home Assistant automation: mirror Apple Reminders into todo.apple_reminders.
+#
+# An iPhone Shortcut POSTs the open reminders to this webhook as:
+#   { "items": [ { "summary": "Buy dog food", "due": "2026-10-23" }, { "summary": "Call mum", "due": "" } ] }
+# The automation adds reminders that are new and removes ones no longer open on the phone.
+# Reminders ticked on the dashboard stay ticked until they're also done in Apple Reminders.
+#
+# Paste into Settings → Automations → ⋮ → Edit in YAML (replacing the starter text).
+# The webhook only accepts requests from your home network (local_only).
+
+alias: Sync Apple Reminders
+description: Mirror open Apple Reminders (sent by an iPhone Shortcut) into the Apple Reminders to-do list.
+mode: queued
+triggers:
+  - trigger: webhook
+    webhook_id: YOUR-WEBHOOK-ID # a long random string, used by the Shortcut too
+    allowed_methods: [POST]
+    local_only: true
+actions:
+  - action: todo.get_items
+    target:
+      entity_id: todo.apple_reminders
+    data:
+      status: [needs_action, completed]
+    response_variable: current
+  - variables:
+      incoming: "{{ trigger.json['items'] | default([]) | selectattr('summary', 'defined') | list }}"
+      incoming_names: "{{ incoming | map(attribute='summary') | list }}"
+      existing_names: "{{ current['todo.apple_reminders']['items'] | map(attribute='summary') | list }}"
+  # Remove reminders that are no longer open on the iPhone (done or deleted there).
+  - repeat:
+      for_each: "{{ existing_names | reject('in', incoming_names) | list }}"
+      sequence:
+        - action: todo.remove_item
+          target:
+            entity_id: todo.apple_reminders
+          data:
+            item: "{{ repeat.item }}"
+  # Add reminders that are new, with their due date when they have one.
+  - repeat:
+      for_each: "{{ incoming | rejectattr('summary', 'in', existing_names) | list }}"
+      sequence:
+        - if:
+            - condition: template
+              value_template: "{{ (repeat.item.due | default('')) | length == 10 }}"
+          then:
+            - action: todo.add_item
+              target:
+                entity_id: todo.apple_reminders
+              data:
+                item: "{{ repeat.item.summary }}"
+                due_date: "{{ repeat.item.due }}"
+          else:
+            - action: todo.add_item
+              target:
+                entity_id: todo.apple_reminders
+              data:
+                item: "{{ repeat.item.summary }}"

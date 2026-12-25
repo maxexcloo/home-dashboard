@@ -1,0 +1,180 @@
+/* The top bar: the title, the day / night switch and the connection button. */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  flex: none;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* The house is also the light/dark switch. */
+.brand-btn {
+  display: block;
+  border-radius: 14px;
+  transition: transform 0.18s var(--spring);
+}
+.brand-btn:active {
+  transform: scale(0.9);
+}
+.brand-icon.night {
+  display: none;
+} /* the house at night, shown in dark mode (at the end of this file) */
+.brand-icon {
+  width: 50px;
+  height: 50px;
+  display: block;
+  filter: drop-shadow(0 4px 8px rgba(200, 110, 60, 0.18));
+}
+
+/* STIX Two Text from Google Fonts when online; Georgia / Noto Serif otherwise. */
+h1 {
+  font-family: "STIX Two Text", Georgia, "Noto Serif", serif;
+  font-size: 26px;
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+} /* the name, the edition line under it */
+.brand-text h1 {
+  font-size: 23px;
+}
+.brand-loc {
+  font-size: 13.5px;
+  line-height: 1;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--text-3);
+}
+
+/* Top right: the day / night switch, then the connection button, both like Bingo's status panel. */
+.top-r {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#status {
+  height: 32px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 8px;
+  background: #f5efe3;
+  box-shadow: inset 0 0 0 1px rgba(var(--c, 140, 130, 120), 0.45);
+  color: rgb(var(--c, 107, 98, 90));
+  font:
+    700 13px/1.2 "Space Mono",
+    monospace;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  gap: 8px;
+}
+#status svg {
+  display: none;
+}
+#status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* A toggle: the lit thumb slides between DAY and NIGHT. */
+.dn {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 3px;
+  border: 0;
+  border-radius: 8px;
+  background: #f5efe3;
+  box-shadow: inset 0 0 0 1px #cbc2b6;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.dn:active {
+  transform: scale(0.96);
+}
+.dn::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 4px);
+  border-radius: 6px;
+  background: #fffdf8;
+  box-shadow:
+    0 1px 3px rgba(110, 80, 50, 0.18),
+    inset 0 0 0 1px #eadfcb;
+  transition:
+    transform 0.4s cubic-bezier(0.3, 1.35, 0.5, 1),
+    background 0.4s,
+    box-shadow 0.4s;
+}
+.dn-seg {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  font:
+    700 12px/1 "Space Mono",
+    monospace;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #b0a698;
+  transition: color 0.4s;
+}
+.dn-seg svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+.dn-day {
+  color: #c98a12;
+}
+
+/* ---------- At night ---------- */
+html.dark #status {
+  background: rgba(255, 245, 230, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(var(--c, 255, 240, 220), 0.5);
+}
+html.dark .dn {
+  background: rgba(255, 245, 230, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 220, 0.2);
+}
+html.dark .dn::before {
+  transform: translateX(calc(100% + 2px));
+  background: rgba(255, 245, 230, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 220, 0.14);
+}
+html.dark .dn-day {
+  color: rgba(255, 240, 220, 0.35);
+}
+html.dark .dn-night {
+  color: #e7d9b8;
+}
+
+/* The house in the corner: the night version, with its windows lit and a soft warm glow. */
+html.dark .brand-icon.day {
+  display: none;
+}
+html.dark .brand-icon.night {
+  display: block;
+  filter: drop-shadow(0 4px 10px rgba(255, 200, 90, 0.18));
+}

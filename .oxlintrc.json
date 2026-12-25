@@ -1,0 +1,10 @@
+{
+  "env": { "browser": true, "es2024": true },
+  "plugins": ["import"],
+  "rules": {
+    "import/named": "error",
+    "import/no-cycle": "error",
+    "no-undef": "error",
+    "no-unused-expressions": ["error", { "allowShortCircuit": true, "allowTernary": true }]
+  }
+}

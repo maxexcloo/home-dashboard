@@ -1,0 +1,121 @@
+/* The photo card and its popup. */
+.a-mem {
+  padding: 0;
+  cursor: pointer;
+  background: #e9dccd;
+}
+.mem-photo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  transition:
+    opacity 0.8s ease,
+    transform 8s ease-out;
+}
+.mem-photo.in {
+  animation: kenburns 20s ease-out both;
+}
+@keyframes kenburns {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.mem-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 55%, rgba(20, 12, 5, 0.7));
+}
+.mem-cap {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 16px;
+  display: grid;
+  gap: 6px;
+  color: #fff;
+}
+.mem-cap b {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  display: block;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
+}
+.mem-cap > span {
+  font-size: 13.5px;
+  opacity: 0.85;
+}
+.mem-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.mem-row > span:first-child {
+  font:
+    600 10px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+.mem-dots {
+  display: flex;
+  gap: 5px;
+}
+.mem-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.5);
+  transition: width 0.3s var(--spring);
+}
+.mem-dots i.on {
+  width: 14px;
+  background: #fff;
+}
+.mem-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--text-2);
+  font-size: 14px;
+  padding: 30px;
+  background: var(--card);
+}
+.mem-empty .ic {
+  margin: 0 auto 10px;
+  color: var(--text-3);
+}
+
+/* Memory viewer */
+.mem-view {
+  position: absolute;
+  inset: 0 24px 24px;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  background: #e9dccd;
+}
+.mem-view .mem-photo {
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-color: #2a221c;
+}
+.mem-view .mem-cap b {
+  font-size: 24px;
+}
+.mem-view .mem-cap > span {
+  font-size: 15px;
+}
+
+/* ---------- At night ---------- */
+html.dark .a-mem,
+html.dark .mem-view {
+  background: #241e19;
+}

@@ -1,0 +1,14 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["github>maxexcloo/dotfiles//renovate/default.json5"],
+  cdnurl: { managerFilePatterns: ["/^src/.+\\.js$/"] },
+  customManagers: [
+    {
+      customType: "regex",
+      datasourceTemplate: "github-tags",
+      description: "jsDelivr GitHub links",
+      managerFilePatterns: ["/^index\\.html$/"],
+      matchStrings: ["cdn\\.jsdelivr\\.net/gh/(?<depName>[^/]+/[^/@]+)@(?<currentValue>[^/]+)/"],
+    },
+  ],
+}

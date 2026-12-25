@@ -1,0 +1,1122 @@
+/* The people card (a spiral notebook) and its popups. */
+
+/* People: a spiral pad, a journal page each, with their tab on top: the profile, today's schedule
+   handwritten into ruled rows, and their reminders. The handwriting is --hand, picked from the Today heading. */
+.a-people {
+  --hand: "Sedgwick Ave", cursive;
+  --hs: 1;
+}
+.card.a-people {
+  padding-top: 2px;
+}
+
+/* The pages start where the clock cases do, the rings poking up like the clock's button. */
+.people {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  padding-top: 13px;
+}
+.page {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto auto auto;
+  padding: 27px 12px 8px;
+  border: 1px solid #e2d8c8;
+  border-radius: var(--r-tile);
+  background: #fffdf8;
+  box-shadow:
+    0 1px 1px rgba(80, 60, 40, 0.05),
+    0 6px 14px -10px rgba(80, 60, 40, 0.35);
+  --grid:
+    linear-gradient(rgba(255, 255, 255, 0.6) 1px, transparent 1px) 0 0 / 6px 6px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.6) 1px, transparent 1px) 0 0 / 6px 6px;
+  --tape: var(--grid), rgba(196, 160, 110, 0.45);
+}
+
+/* The spiral rings along the top, and the name printed at the top left like SEOUL and SYDNEY. */
+.page::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: -5px;
+  height: 10px;
+  background:
+    radial-gradient(circle at 50% 7.5px, #ece4d6 1.4px, transparent 1.8px) 0 0 / 13px 10px space
+      no-repeat,
+    linear-gradient(90deg, transparent 6px, #cfc6b8 6px 7.5px, transparent 7.5px) 0 0 / 13px 6.5px
+      space no-repeat;
+} /* whole rings only, spread to fit */
+
+/* The two pages are one sheet: no gap between them, square where they meet, a dashed line down the middle. */
+.people {
+  gap: 0;
+}
+.people > .page:first-child {
+  border-right: 0;
+  border-radius: var(--r-tile) 0 0 var(--r-tile);
+  padding-right: 14px;
+}
+.people > .page + .page {
+  border-left: 1.5px dashed #d9cfc0;
+  border-radius: 0 var(--r-tile) var(--r-tile) 0;
+  padding-left: 14px;
+}
+.people > .page:first-child::before {
+  right: 0;
+}
+.people > .page + .page::before {
+  left: 0;
+}
+
+/* The name as a square rubber stamp in their colour, a touch crooked, level with SEOUL and SYDNEY. */
+.page-tab {
+  position: absolute;
+  top: 9px;
+  left: 11px;
+  height: 17px;
+  padding: 0 6px;
+  border: 1.5px solid rgb(var(--c));
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 0 1.5px #fffdf8,
+    inset 0 0 0 2.5px rgba(var(--c), 0.55);
+  color: rgb(var(--c));
+  font:
+    700 11px/14px "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+  z-index: 1;
+}
+.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-size: 18px;
+  font-weight: 600;
+  color: rgb(var(--c));
+  background: rgba(var(--c), 0.12);
+  border: 1.5px solid rgba(var(--c), 0.4);
+}
+.avatar.sm {
+  width: 34px;
+  height: 34px;
+  font-size: 14px;
+}
+.avatar {
+  position: relative;
+  overflow: hidden;
+}
+.avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pin .avatar {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: #fff;
+}
+
+/* Profile: the photo in a dashed stamp, where in the serif, last seen and battery in the small mono. */
+.prof {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding-bottom: 7px;
+  cursor: pointer;
+}
+.prof .stamp {
+  flex: none;
+  padding: 2px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(var(--c), 0.6);
+}
+.prof .avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 14px;
+  border: 0;
+}
+.p-loc {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 3px;
+}
+.p-loc > * {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.p-loc b {
+  font-family: "STIX Two Text", Georgia, "Noto Serif", serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 16px;
+}
+.p-loc small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font:
+    700 9px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.02em;
+  color: #8a8178;
+} /* the size of the date under the clocks */
+.p-loc small > span {
+  white-space: nowrap;
+}
+
+/* A four-segment battery, like a pixel gauge. */
+.seg-bat {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  gap: 1px;
+  padding: 1.5px;
+  margin-right: 2px;
+  border: 1px solid #b9b0a4;
+  border-radius: 2px;
+}
+.seg-bat::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 1.5px;
+  width: 1.5px;
+  height: 3px;
+  border-radius: 0 1px 1px 0;
+  background: #b9b0a4;
+}
+.seg-bat i {
+  width: 2.5px;
+  height: 4px;
+  background: #8f877c;
+}
+.seg-bat i.off {
+  background: #e3dbcf;
+}
+.seg-bat.low i:not(.off) {
+  background: #dc3c3c;
+}
+
+/* Ping: a round rubber stamp in their colour, a touch crooked. */
+.jping {
+  flex: none;
+  align-self: flex-start;
+  margin-top: -15px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 0;
+  transform: rotate(-12deg);
+  color: rgb(var(--c));
+  font:
+    700 8px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  box-shadow:
+    inset 0 0 0 1.5px rgb(var(--c)),
+    inset 0 0 0 3.5px #fffdf8,
+    inset 0 0 0 4.5px rgb(var(--c));
+  transition: transform 0.18s var(--spring);
+}
+.jping:active {
+  transform: rotate(-12deg) scale(0.9);
+}
+.jping.sent {
+  color: #22a05a;
+  box-shadow:
+    inset 0 0 0 1.5px #22a05a,
+    inset 0 0 0 3.5px #fffdf8,
+    inset 0 0 0 4.5px #22a05a;
+}
+.ping-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.ping-grid .action {
+  height: 60px;
+  font-size: 16px;
+  justify-content: flex-start;
+  padding: 0 20px;
+}
+
+/* Section headings: on a strip of grid tape stuck over the page's left edge, a dashed rule after. */
+.sec2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 0 5px;
+  font:
+    700 9px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #3b352f;
+}
+.sec2::after {
+  content: "";
+  flex: 1;
+  border-top: 1px dashed #ddd3c4;
+}
+.sec2 > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: -18px;
+  padding: 4px 10px 3px 16px;
+  background: var(--tape);
+  transform: rotate(-1deg);
+  -webkit-mask:
+    conic-gradient(from 135deg at right, transparent 90deg, #000 0) right / 3px 5px repeat-y,
+    linear-gradient(#000 0 0) left / calc(100% - 3px) 100% no-repeat;
+}
+.sec2[data-hands] {
+  cursor: pointer;
+  padding-top: 4px;
+}
+
+/* Today's all-day plan, handwritten after the date, past the dashed rule. */
+.sec2::after {
+  order: 1;
+}
+.sec2 .allday {
+  order: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 55%;
+  font-style: normal;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.sec2 .allday .hand {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 4px 0;
+  margin: -4px 0;
+  font: 400 calc(14px * var(--hs))/1.25 var(--hand);
+  color: #3b352f;
+}
+.sec2 .allday .heart {
+  flex: none;
+  color: #d9577f;
+}
+.sec2 .allday i {
+  flex: none;
+  font:
+    600 9px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  font-style: normal;
+  color: #a39a90;
+}
+.sec2.holiday > span {
+  color: #d11f2f;
+}
+.jd-more {
+  order: 2;
+  font: inherit;
+  color: #8a8178;
+  letter-spacing: 0.02em;
+}
+
+/* The schedule: ruled rows an hour each, the hours down a red margin. */
+.jd {
+  position: relative;
+  min-height: 0;
+  background:
+    linear-gradient(90deg, transparent 33px, rgba(220, 90, 90, 0.35) 33px 34px, transparent 34px),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 calc(var(--row) - 1px),
+      rgba(90, 130, 190, 0.15) calc(var(--row) - 1px) var(--row)
+    );
+}
+.jd-hr {
+  position: absolute;
+  left: 0;
+  width: 29px;
+  margin-top: 3px;
+  text-align: right;
+  font:
+    600 9px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  color: #a39a90;
+}
+.jd-hr.past {
+  color: #cfc6ba;
+}
+.jd-ev {
+  position: absolute;
+  left: 38px;
+  right: 0;
+  height: var(--row);
+  min-height: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  z-index: 1;
+  font: 400 calc(14px * var(--hs))/1 var(--hand);
+  color: #3b352f;
+}
+
+/* The name gets room above and below so loops and tails aren't cut off; only a long one is cut, at the end. */
+.jd-ev .n {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 4px 3px;
+  margin: -4px 0;
+  line-height: 1.25;
+}
+.jd-ev .heart {
+  flex: none;
+  color: #d9577f;
+  margin-left: -4px;
+}
+.jd-ev .st {
+  margin-left: auto;
+  flex: none;
+  font:
+    600 9px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  color: #a39a90;
+}
+.jd-ev.done {
+  color: #b3aa9f;
+}
+.jd-ev.done .n {
+  text-decoration: line-through;
+  text-decoration-color: rgba(80, 60, 40, 0.45);
+}
+.jd-ev.done .st {
+  color: #cfc6ba;
+}
+.jd-ev.done .heart {
+  opacity: 0.4;
+}
+
+/* What's on now: highlighted in their colour, and "Now" circled by hand. */
+.jd-ev.now .n {
+  background: linear-gradient(transparent 18%, rgba(var(--c), 0.45) 18% 94%, transparent 94%);
+}
+.jd-ev.now .st {
+  position: relative;
+  padding: 3px 6px;
+  margin: -3px -2px -3px auto;
+  color: #2b2520;
+  font-weight: 700;
+}
+.jd-ev.now .st::after {
+  content: "";
+  position: absolute;
+  inset: 0 -1px;
+  border: 1.3px solid rgb(var(--c));
+  border-radius: 50% 46% 52% 44% / 55% 48% 52% 45%;
+  transform: rotate(-6deg);
+}
+
+/* Anything over an hour: a dashed arrow down from its name to when it ends. */
+.jd-len {
+  position: absolute;
+  left: 47px;
+  width: 0;
+  height: calc(var(--len) - var(--row) + 1px);
+  margin-top: calc(var(--row) - 3px);
+  border-left: 1.5px dashed rgba(var(--c), 0.7);
+  pointer-events: none;
+}
+.jd-len::after {
+  content: "";
+  position: absolute;
+  left: -4.5px;
+  bottom: -1px;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid rgba(var(--c), 0.7);
+  border-bottom: 1.5px solid rgba(var(--c), 0.7);
+  transform: rotate(45deg);
+}
+.jd-len.done {
+  border-left-color: #d3cbbf;
+}
+.jd-len.done::after {
+  border-color: #d3cbbf;
+}
+.jd-empty {
+  position: absolute;
+  inset: 0 0 0 38px;
+  display: grid;
+  place-items: center;
+  font: 400 calc(14px * var(--hs))/1.25 var(--hand);
+  color: #b3aa9f;
+}
+
+/* Tomorrow, briefly, on one line under the day: the label, the time, the first thing, how many more. */
+.tmr {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 22px;
+  margin-top: 4px;
+  padding-top: 3px;
+  border-top: 1px dashed #ddd3c4;
+  min-width: 0;
+}
+.tmr-l {
+  flex: none;
+  font:
+    700 9px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8a8178;
+}
+.tmr-t {
+  flex: none;
+  font:
+    600 9px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  color: #a39a90;
+}
+.tmr-n {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 4px 0;
+  margin: -4px 0;
+  font: 400 calc(14px * var(--hs))/1.25 var(--hand);
+  color: #3b352f;
+}
+.tmr-n.quiet {
+  color: #b3aa9f;
+}
+.tmr .heart {
+  flex: none;
+  color: #d9577f;
+  margin-left: -3px;
+}
+.tmr em {
+  flex: none;
+  margin-left: auto;
+  font:
+    600 9px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  font-style: normal;
+  color: #a39a90;
+}
+
+/* Tomorrow on a sticky note, once there's nothing left today: pale yellow, a touch crooked, held on with tape. */
+.sticky {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  width: 50%;
+  z-index: 2;
+  display: grid;
+  gap: 3px;
+  padding: 12px 12px 10px;
+  border-radius: 2px;
+  background: #fdf3c2;
+  transform: rotate(-2deg);
+  box-shadow:
+    0 1px 1px rgba(80, 60, 40, 0.1),
+    0 8px 12px -8px rgba(80, 60, 40, 0.4);
+}
+.sticky::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  background: linear-gradient(135deg, #f3e3a0 50%, transparent 50%);
+  border-radius: 0 0 2px 0;
+}
+
+/* Plain clear tape with a hint of their colour: half see-through, a faint edge, no pattern. */
+.sn-tape {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 46px;
+  height: 14px;
+  margin-left: -23px;
+  transform: rotate(3deg);
+  background:
+    linear-gradient(rgba(var(--c), 0.14), rgba(var(--c), 0.24)), rgba(255, 255, 255, 0.35);
+  box-shadow:
+    0 0 0 0.5px rgba(var(--c), 0.3),
+    0 1px 2px rgba(80, 60, 40, 0.1);
+  -webkit-mask:
+    conic-gradient(from -45deg at left, transparent 90deg, #000 0) left / 3px 5px repeat-y,
+    conic-gradient(from 135deg at right, transparent 90deg, #000 0) right / 3px 5px repeat-y,
+    linear-gradient(#000 0 0) center / calc(100% - 6px) 100% no-repeat;
+}
+.sn-h {
+  font:
+    700 9px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8a7a4a;
+  padding-bottom: 7px;
+}
+.sn-l {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.sn-l b {
+  flex: none;
+  width: 30px;
+  font:
+    600 9px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  color: #9a8a58;
+}
+.sn-l .hand {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 4px 0;
+  margin: -4px 0;
+  font: 400 calc(15px * var(--hs))/1.25 var(--hand);
+  color: #3b352f;
+}
+.sn-l .quiet {
+  color: #a8996a;
+}
+.sn-l .heart {
+  flex: none;
+  color: #d9577f;
+  margin-left: -4px;
+}
+.sticky em {
+  font:
+    600 9px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  font-style: normal;
+  color: #9a8a58;
+}
+
+/* Reminders, handwritten with a drawn box to tick. */
+.todo {
+  display: grid;
+  gap: 1px;
+}
+.todo .rem {
+  height: 21px;
+  padding: 0;
+  gap: 8px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  max-width: none;
+  color: #3b352f;
+}
+.todo .rem .hand {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 4px 0;
+  margin: -4px 0;
+  line-height: 1.25;
+}
+.todo .hand {
+  font: 400 calc(14px * var(--hs))/1.25 var(--hand);
+}
+.todo .rem-check {
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid #9d9488;
+  border-radius: 2px;
+  background: none;
+  transform: rotate(-3deg);
+}
+.todo .rem.done .rem-check::after {
+  left: 2px;
+  top: -1px;
+  width: 3px;
+  height: 6px;
+}
+.todo .rem.done .hand {
+  text-decoration: line-through;
+}
+.todo em {
+  flex: none;
+  font:
+    600 9px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  font-style: normal;
+  color: #a39a90;
+  text-transform: uppercase;
+}
+.todo .od em {
+  color: #d33;
+}
+.todo-empty {
+  height: 21px;
+  display: flex;
+  align-items: center;
+  font:
+    600 9px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  color: #a39a90;
+  text-transform: uppercase;
+}
+.todo-empty.hand {
+  text-transform: none;
+  color: #b3aa9f;
+}
+
+/* The handwriting picker. */
+.hand-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.hand-opt {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 20px;
+  color: #3b352f;
+  cursor: pointer;
+}
+.hand-opt small {
+  font:
+    500 11px/1 -apple-system,
+    "Segoe UI",
+    sans-serif;
+  color: var(--text-3);
+}
+.hand-opt.on {
+  box-shadow: 0 0 0 2px #2f2a25;
+}
+.friends {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  flex: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.friends::-webkit-scrollbar {
+  display: none;
+}
+.friends .label {
+  font-size: 10px;
+  flex: none;
+}
+.friends:empty {
+  display: none;
+}
+
+/* Reminders in the full list sheet. */
+.rem {
+  background: rgba(255, 255, 255, 0.6);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 38px;
+  padding: 0 13px 0 9px;
+  border-radius: 999px;
+  min-width: 0;
+  flex: 0 1 auto;
+  max-width: 240px;
+  cursor: pointer;
+  transition:
+    opacity 0.3s,
+    transform 0.2s var(--spring);
+}
+.rem:active {
+  transform: scale(0.97);
+}
+.rem-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  flex: none;
+  position: relative;
+  border: 1.5px solid #b9afa5;
+  background: rgba(255, 255, 255, 0.6);
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.2s var(--spring);
+}
+.rem-check:active {
+  transform: scale(0.8);
+}
+.rem-t {
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.rem-due {
+  font-size: 11.5px;
+  color: var(--text-3);
+  white-space: nowrap;
+  flex: none;
+}
+.rem.overdue .rem-due {
+  color: rgb(205, 60, 50);
+  font-weight: 600;
+}
+.rem.done {
+  opacity: 0.45;
+}
+.rem.done .rem-t {
+  text-decoration: line-through;
+}
+.rem.done .rem-check {
+  background: #22a05a;
+  border-color: #22a05a;
+}
+.rem.done .rem-check::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 2px;
+  width: 5px;
+  height: 10px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.rem.more {
+  flex: none;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.rem-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rem-list .rem {
+  max-width: none;
+  height: 52px;
+  border-radius: var(--r-tile);
+  padding: 0 16px;
+}
+.rem-list .rem-t {
+  font-size: 15px;
+}
+.rem-list .rem-check {
+  width: 24px;
+  height: 24px;
+}
+.rem-list .rem.done .rem-check::after {
+  left: 8px;
+  top: 3px;
+  width: 6px;
+  height: 12px;
+}
+.rem-list .sub {
+  margin: 8px 2px 0;
+}
+
+/* Schedule rows (person detail) */
+.schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ev {
+  display: grid;
+  grid-template-columns: 76px 20px 1fr;
+  align-items: center;
+  height: 46px;
+  flex: none;
+}
+.ev .t {
+  font-size: 14px;
+  color: var(--text-2);
+}
+.ev .t small {
+  font-size: 10.5px;
+  color: var(--text-3);
+  margin-left: 4px;
+}
+.ev .d {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-3);
+  opacity: 0.6;
+}
+.ev .box {
+  height: 46px;
+  padding: 0 16px;
+  border-radius: var(--r-tile);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  min-width: 0;
+}
+.ev .box .title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ev .tag {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 7px;
+  color: rgb(var(--c));
+  background: rgba(var(--c), 0.1);
+  border: 1px solid rgba(var(--c), 0.2);
+  flex: none;
+}
+.ev .dur {
+  margin-left: auto;
+  font-size: 12.5px;
+  color: var(--text-3);
+  font-weight: 400;
+  flex: none;
+}
+.ev.past {
+  opacity: 0.4;
+}
+.ev.now .box {
+  border-color: rgba(37, 125, 214, 0.35);
+  background: rgba(37, 125, 214, 0.08);
+}
+.ev.now .d {
+  background: rgb(37, 125, 214);
+  opacity: 1;
+  box-shadow: 0 0 0 4px rgba(37, 125, 214, 0.15);
+}
+
+/* Map */
+.map-wrap {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 16px;
+  height: 100%;
+}
+.map {
+  border-radius: var(--r-card);
+  overflow: hidden;
+  border: 1px solid var(--tile-edge);
+  background: #efe8df;
+  position: relative;
+}
+.map-msg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  font-size: 15px;
+  text-align: center;
+  padding: 40px;
+}
+.map-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+}
+.map-list .label {
+  margin: 6px 4px 2px;
+}
+.map-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--r-tile);
+}
+.map-row.on {
+  border-color: rgba(var(--c), 0.5);
+  background: rgba(var(--c), 0.08);
+}
+.map-row b {
+  font-size: 15px;
+  font-weight: 600;
+  display: block;
+}
+.map-row span {
+  font-size: 13px;
+  color: var(--text-2);
+}
+.map-row small {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.pin-wrap {
+  background: none;
+  border: 0;
+}
+.pin {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font:
+    600 16px/1 "SF Pro Display",
+    Inter,
+    system-ui,
+    sans-serif;
+  color: #fff;
+  background: rgb(var(--c));
+  border: 3px solid #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+.pin.home {
+  background: #d9741f;
+}
+.pin-label {
+  position: absolute;
+  left: 50%;
+  top: 44px;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  font:
+    600 12px/1.4 "SF Pro Display",
+    Inter,
+    system-ui,
+    sans-serif;
+  color: var(--text);
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+.leaflet-container {
+  font-family: inherit;
+}
+.leaflet-tile-pane {
+  filter: saturate(0.55) sepia(0.12) brightness(1.04);
+} /* soften OSM colours to the warm theme */
+
+/* ---------- At night ---------- */
+html.dark .rem-list .rem {
+  background: rgba(255, 245, 230, 0.06);
+}
+html.dark .rem-check {
+  background: transparent;
+  border-color: #6d645b;
+}
+html.dark .map {
+  background: #24201b;
+}
+html.dark .pin-label {
+  background: rgba(32, 28, 24, 0.92);
+  color: var(--text);
+}
+
+/* The spiral pad at night: dim paper. */
+html.dark .page {
+  background: #2a241f;
+  border-color: #3e362f;
+  box-shadow: none;
+  --tape: var(--grid), rgba(196, 160, 110, 0.3);
+}
+html.dark .jd {
+  background:
+    linear-gradient(90deg, transparent 33px, rgba(220, 90, 90, 0.3) 33px 34px, transparent 34px),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 calc(var(--row) - 1px),
+      rgba(140, 170, 220, 0.12) calc(var(--row) - 1px) var(--row)
+    );
+}
+html.dark .jd-ev,
+html.dark .todo .rem,
+html.dark .sec2 {
+  color: #e9e0d2;
+}
+html.dark .jd-ev.now .st {
+  color: #f3ede0;
+}
+html.dark .jping {
+  box-shadow:
+    inset 0 0 0 1.5px rgb(var(--c)),
+    inset 0 0 0 3.5px #2a241f,
+    inset 0 0 0 4.5px rgb(var(--c));
+}
+html.dark .seg-bat i {
+  background: #a99f93;
+}
+html.dark .seg-bat i.off {
+  background: #4a423b;
+}
+html.dark .people > .page + .page {
+  border-left-color: #4a423b;
+}
+html.dark .page-tab {
+  box-shadow:
+    inset 0 0 0 1.5px #2a241f,
+    inset 0 0 0 2.5px rgba(var(--c), 0.55);
+}
+html.dark .page::before {
+  opacity: 0.5;
+}
+html.dark .sticky {
+  background: #e8d98f;
+}

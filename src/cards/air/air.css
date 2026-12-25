@@ -1,0 +1,282 @@
+/* The air quality card and its popup. */
+.a-air {
+  gap: 10px;
+}
+
+/* The title where TRAIN sits on the transport card: a fan in front, mono capitals, in a muted sage. */
+.aq-h {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 14px;
+  padding: 0.5px 1px 0 0;
+}
+.aq-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font:
+    700 11px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #5e7563;
+}
+
+/* Two rooms, one above the other. The rooms' own mood words say when something needs doing, so no box on top. */
+.air {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  row-gap: 14px;
+  cursor: pointer;
+}
+
+/* Each room: a mood bar down its left (in its mood colour, --mood) that is also the graph's axis. The name sits on a
+   door plate the bar runs through; the status, temperature and humidity in a small box top right; the day's CO₂ below. */
+.aq-sec {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr auto;
+  min-height: 0;
+  padding: 0 0 0 11px;
+  /* The bar is a plain strip (a rounded inner shadow can leave a hairline along the top when scaled). */
+  background: linear-gradient(
+      color-mix(in srgb, var(--mood) 55%, transparent),
+      color-mix(in srgb, var(--mood) 55%, transparent)
+    )
+    left top / 3px 100% no-repeat;
+}
+.aq-nm {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  justify-self: start;
+  margin-left: -8px;
+  padding: 5px 19px 4px 11px;
+  border: 1px solid #cbc2b6;
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+  font:
+    700 13px/1.2 "Space Mono",
+    monospace;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #2f2a25;
+  /* The plate starts right at the mood bar (which runs straight down past it), so none of its edges cross the bar. */
+  background:
+    radial-gradient(circle at calc(100% - 8px) 50%, #b8ad9e 1.6px, transparent 2.2px), #faf7f0;
+}
+
+/* The reading box: face and status, then thermometer and temperature, then drop and humidity, one under the other,
+   softly tinted in the room's mood colour. A dashed line runs from it to the now dot (placed by air.js). */
+.aq-read {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  display: grid;
+  justify-items: start;
+  row-gap: 5px;
+  margin-right: 8px;
+  padding: 6px 7px;
+  border: 1px solid #cfc5b6;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--mood) 8%, #fbf8f3);
+}
+.aq-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 1px;
+  font:
+    700 10px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.aq-vl {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font:
+    700 10px/10px "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.2px;
+  text-transform: uppercase;
+  color: #2f2a25;
+}
+.aq-vl::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: #8a8178;
+  -webkit-mask: var(--ic) center / contain no-repeat;
+  mask: var(--ic) center / contain no-repeat;
+}
+.aq-vl:nth-child(2) {
+  --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1.2a1.4 1.4 0 0 0-1.4 1.4v4.6a2.5 2.5 0 1 0 2.8 0V2.6A1.4 1.4 0 0 0 6 1.2z' fill='none' stroke='black' stroke-width='1.2'/%3E%3Ccircle cx='6' cy='9.2' r='1.2'/%3E%3C/svg%3E");
+}
+.aq-vl:nth-child(3) {
+  --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1.3C4.6 3.4 2.9 5.4 2.9 7.4a3.1 3.1 0 0 0 6.2 0C9.1 5.4 7.4 3.4 6 1.3z' fill='none' stroke='black' stroke-width='1.2'/%3E%3C/svg%3E");
+}
+
+/* The graph starts right at the bar; its shading fades out before the hours rather than ending in an edge. */
+.aq-chart {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  position: relative;
+  min-height: 0;
+  margin: 8px 0 0 -8px;
+}
+.aq-chart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.aq-chart svg line {
+  display: none;
+}
+.aq-chart .aq-fill {
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+}
+.aq-dot {
+  position: absolute;
+  right: -2.5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+.aq-axis {
+  grid-row: 3;
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  font:
+    600 8px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  color: #a39a90;
+}
+.aq-axis b {
+  color: #3b352f;
+}
+.aq-link {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+.aq-link path {
+  fill: none;
+  stroke: #ada397;
+  stroke-width: 1.2px;
+  stroke-dasharray: 3.5 2.5;
+}
+.room {
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+}
+
+/* Air: the two rooms side by side, each as on the card, with its CO₂ and dust graphs drawn big. */
+.aq-pop {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 34px;
+  height: 100%;
+  min-height: 0;
+}
+.aq-big {
+  grid-template-rows: auto 1.35fr 1fr;
+  height: 100%;
+}
+.aq-big .aq-nm {
+  font-size: 15px;
+}
+.aq-big > .aq-g {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 0;
+}
+.aq-big > .aq-g:nth-last-child(2) {
+  grid-row: 2;
+}
+.aq-big > .aq-g:last-child {
+  grid-row: 3;
+}
+.aq-big .aq-g .aq-chart {
+  grid-row: 2;
+}
+.aq-big .aq-g .aq-axis {
+  grid-row: 3;
+  font-size: 9px;
+  padding-top: 4px;
+}
+.aq-gl {
+  grid-row: 1;
+  margin-top: 14px;
+  font:
+    700 10px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #8a8178;
+}
+.aq-gl b {
+  margin: 0 2px 0 4px;
+  font:
+    700 15px/1 "Space Mono",
+    monospace;
+  text-transform: none;
+  color: #2f2a25;
+}
+
+/* ---------- At night ---------- */
+
+/* Air quality: light text, the action band a faint wash of its colour. */
+html.dark .aq-nm,
+html.dark .aq-vl,
+html.dark .aq-axis b {
+  color: var(--text);
+}
+html.dark .aq-nm {
+  border-color: rgba(255, 240, 220, 0.16);
+  background-color: rgba(255, 245, 230, 0.06);
+}
+html.dark .aq-read {
+  border-color: rgba(255, 240, 220, 0.16);
+  background: color-mix(in srgb, var(--mood) 10%, rgba(255, 245, 230, 0.04));
+}
+html.dark .aq-link path {
+  stroke: var(--text-3);
+}
+html.dark .aq-vl::before {
+  background: var(--text-3);
+}
+html.dark .aq-axis {
+  color: var(--text-3);
+}
+
+/* New popups (sample: ?pop=2) at night. */
+html.dark .aq-gl b {
+  color: var(--text);
+}

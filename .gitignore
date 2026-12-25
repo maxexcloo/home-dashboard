@@ -1,0 +1,7 @@
+# Copied from example/
+/config.js
+/memories/
+/people/
+/secrets.js
+
+.DS_Store

@@ -1,0 +1,268 @@
+/* Popups: the sheet, its header, and the building blocks inside. */
+.modal {
+  position: absolute;
+  inset: -400px;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: rgba(70, 50, 30, 0);
+  transition: background 0.28s ease;
+}
+.modal[hidden] {
+  display: none;
+}
+.modal.open {
+  background: rgba(70, 50, 30, 0.22);
+}
+.modal-box {
+  width: 1300px;
+  height: 820px;
+  border-radius: var(--r-card);
+  background: rgba(255, 251, 246, 0.98);
+  border: 1px solid var(--card-edge);
+  box-shadow: 0 40px 80px rgba(80, 55, 30, 0.22);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transform: translateY(40px) scale(0.96);
+  transition:
+    opacity 0.28s ease,
+    transform 0.42s var(--spring);
+}
+.modal.md .modal-box {
+  width: 800px;
+  height: auto;
+  max-height: 820px;
+}
+.modal.wide .modal-box {
+  width: 1080px;
+  height: auto;
+  max-height: 820px;
+}
+.modal.open .modal-box {
+  opacity: 1;
+  transform: none;
+}
+.modal.dragging .modal-box {
+  transition: none;
+}
+.modal-h {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 24px 18px;
+  flex: none;
+  touch-action: none;
+}
+.modal-h h2 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.grabber {
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  width: 44px;
+  height: 5px;
+  margin-left: -22px;
+  border-radius: 5px;
+  background: rgba(80, 60, 40, 0.15);
+}
+.icon-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid var(--tile-edge);
+  background: var(--tile);
+  flex: none;
+  transition:
+    transform 0.18s var(--spring),
+    background 0.2s;
+}
+.icon-btn:active {
+  transform: scale(0.9);
+  background: var(--tile-press);
+}
+.modal-body {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  padding: 0 24px 24px;
+  overflow: auto;
+}
+
+/* Detail building blocks */
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.detail-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.detail-top h3 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.detail-top .m {
+  font-size: 15px;
+  color: var(--text-2);
+  margin-top: 3px;
+}
+.avatar.xl {
+  width: 66px;
+  height: 66px;
+  font-size: 27px;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.facts.two {
+  grid-template-columns: 1fr 1fr;
+}
+.fact {
+  padding: 14px 18px;
+}
+.fact .sub {
+  margin-bottom: 6px;
+}
+.fact b {
+  font-size: 19px;
+  font-weight: 600;
+  display: block;
+}
+.fact span {
+  font-size: 13px;
+  color: var(--text-2);
+}
+.fact .bar {
+  margin-top: 10px;
+}
+.desc {
+  padding: 15px 18px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-2);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.row-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.action {
+  height: 50px;
+  padding: 0 22px;
+  border-radius: var(--r-tile);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  transition:
+    transform 0.18s var(--spring),
+    background 0.2s;
+}
+.action:active {
+  transform: scale(0.96);
+}
+.action.primary {
+  background: rgba(37, 125, 214, 0.1);
+  border-color: rgba(37, 125, 214, 0.3);
+  color: rgb(37, 125, 214);
+}
+.missing {
+  padding: 12px 18px;
+  font: 12.5px/1.7 var(--mono);
+  color: var(--text-2);
+  max-height: 200px;
+  overflow: auto;
+}
+.in-next {
+  animation: in-next 0.38s var(--spring);
+}
+.in-prev {
+  animation: in-prev 0.38s var(--spring);
+}
+@keyframes in-next {
+  from {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+}
+@keyframes in-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+}
+.nav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 58px;
+  height: 58px;
+  margin-top: -29px;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  display: grid;
+  place-items: center;
+  transition: transform 0.18s var(--spring);
+}
+.nav:active {
+  transform: scale(0.9);
+}
+.nav.prev {
+  left: 44px;
+}
+.nav.next {
+  right: 44px;
+}
+.dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 44px;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.4);
+  transition:
+    width 0.3s var(--spring),
+    background 0.3s;
+}
+.dots i.on {
+  width: 24px;
+  background: #fff;
+}
+
+/* ---------- At night ---------- */
+
+/* Detail views, charts and the map. */
+html.dark .modal.open {
+  background: rgba(0, 0, 0, 0.45);
+}
+html.dark .modal-box {
+  background: rgba(32, 28, 24, 0.97);
+}
+html.dark .grabber {
+  background: rgba(255, 240, 220, 0.18);
+}

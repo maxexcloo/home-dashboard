@@ -1,0 +1,1007 @@
+/* The weather card and its popup. */
+.cities {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr;
+} /* each column runs the card's full height, so a tap anywhere opens the forecast */
+
+/* The first card (weather.js): the cities side by side in time order, each a cream
+   Twemco-style flip clock with its city and date printed on the case, and its weather, over one sky
+   and landscape (city-sky.js) that fills the bottom of the card and fades up into it. */
+.cw-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* The sky starts at the very top of the card, faint behind the clocks, and deepens gently (eased, in small steps,
+     so there's no edge) to full strength 70% of the way down. */
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.02) 7%,
+    rgba(0, 0, 0, 0.07) 14%,
+    rgba(0, 0, 0, 0.15) 21%,
+    rgba(0, 0, 0, 0.26) 28%,
+    rgba(0, 0, 0, 0.4) 35%,
+    rgba(0, 0, 0, 0.55) 42%,
+    rgba(0, 0, 0, 0.7) 49%,
+    rgba(0, 0, 0, 0.83) 56%,
+    rgba(0, 0, 0, 0.93) 63%,
+    rgba(0, 0, 0, 1) 70%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.02) 7%,
+    rgba(0, 0, 0, 0.07) 14%,
+    rgba(0, 0, 0, 0.15) 21%,
+    rgba(0, 0, 0, 0.26) 28%,
+    rgba(0, 0, 0, 0.4) 35%,
+    rgba(0, 0, 0, 0.55) 42%,
+    rgba(0, 0, 0, 0.7) 49%,
+    rgba(0, 0, 0, 0.83) 56%,
+    rgba(0, 0, 0, 0.93) 63%,
+    rgba(0, 0, 0, 1) 70%
+  );
+}
+.cw-sky canvas,
+.cw-sky svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.cw-sky rect,
+.cw-sky g {
+  transform-box: fill-box;
+}
+.cw-sky .sky-blocks {
+  image-rendering: pixelated;
+}
+.cw-sky .moves {
+  will-change: transform;
+} /* its own layer: redrawing it leaves the rest of the sky alone */
+.cw-sky .sky-star {
+  animation: sky-twinkle 3.2s ease-in-out infinite;
+}
+@keyframes sky-twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+.cw-sky .sky-fog {
+  animation: sky-fog 12s ease-in-out infinite alternate;
+}
+@keyframes sky-fog {
+  from {
+    transform: translateX(-3px);
+  }
+  to {
+    transform: translateX(4px);
+  }
+}
+.cw-sky .sky-lights {
+  animation: sky-lights 4s ease-in-out infinite;
+}
+@keyframes sky-lights {
+  50% {
+    opacity: 0.75;
+  }
+}
+
+/* A landmark in the dark takes the night's shade. */
+.cw-sky .sky-lm.night {
+  filter: brightness(0.62) saturate(0.85) hue-rotate(8deg);
+}
+.cw-sky .sky-lm.twilight {
+  filter: brightness(0.85) sepia(0.15);
+}
+.cw-col {
+  position: relative;
+  z-index: 1;
+  padding: 15px 5px 0 14px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 22px;
+  -webkit-tap-highlight-color: transparent;
+}
+.cw-col + .cw-col {
+  padding: 15px 14px 0 5px;
+} /* the same 10px × 14px inset as the other cards, the push buttons standing 5px above the cases */
+
+/* The clock: a cream case with the city printed along its top (SEOUL, SYDNEY) and a push button on top,
+   orange for home; two black flip cards with a notch at the top of each and am or pm in the hour's
+   corner; the date printed along the case under them; the knob on the right. The case's corners are
+   the cards' 6px plus the 8px gap, so they run together. */
+.cw-clock {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 26px 15px 8px 8px;
+  border-radius: 14px;
+  display: grid;
+  gap: 5px;
+  position: relative;
+  background: #ebe4d2;
+  box-shadow:
+    inset 0 0 0 1px #d3c9b0,
+    inset 0 0 0 4px #ebe4d2,
+    inset 0 0 0 5px rgba(0, 0, 0, 0.06),
+    0 8px 14px -6px rgba(20, 24, 40, 0.35);
+}
+.cw-clock::after {
+  content: "";
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  width: 3px;
+  height: 7px;
+  margin-top: -4px;
+  border-radius: 1px;
+  background: #3a352c;
+}
+.cw-btn {
+  position: absolute;
+  top: -5px;
+  right: 24px;
+  width: 18px;
+  height: 6px;
+  border-radius: 6px 6px 0 0;
+  background: #cfc4a9;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+}
+.cw-col.home .cw-btn {
+  background: #e5602f;
+}
+.cw-name {
+  position: absolute;
+  left: 11px;
+  top: 8px;
+  font:
+    700 11px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.01em; /* the same as TRAIN and FERRY */
+  text-transform: uppercase;
+  color: #4a443a;
+}
+.cw-col.home .cw-name {
+  color: #e5602f;
+}
+.cw-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.cw-cdate {
+  display: flex;
+  justify-content: space-between;
+  padding: 1px 2px 0;
+  font:
+    700 9px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.08em;
+  color: #6b6253;
+}
+.cw-cdate.ko {
+  font:
+    600 10px/1 Pretendard,
+    sans-serif;
+  letter-spacing: 0;
+}
+.flip.cw-fc {
+  width: auto;
+  height: 60px;
+  border-radius: 6px;
+  box-shadow: none;
+}
+.cw-fc .fh {
+  color: #f4f1ea;
+}
+.cw-fc .fh.top,
+.cw-fc .fh.bot {
+  background: #161616;
+}
+.cw-fc .fh.top {
+  border-radius: 6px 6px 0 0;
+}
+.cw-fc .fh.bot {
+  border-radius: 0 0 6px 6px;
+}
+.cw-fc .fh span {
+  font:
+    700 44px/1 "Inter Tight",
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.flip.cw-fc::before {
+  display: none;
+}
+.flip.cw-fc::after {
+  height: 1px;
+  margin-top: -0.5px;
+  background: #000;
+}
+.cw-fc .cw-notch {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 3px;
+  height: 4px;
+  margin-left: -1.5px;
+  background: #e9e4d8;
+  z-index: 4;
+}
+.cw-fc .cw-ap {
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  z-index: 4;
+  font:
+    700 8px/1 "Inter Tight",
+    sans-serif;
+  font-style: normal;
+  color: #f4f1ea;
+}
+.cw-col.home .cw-ap {
+  color: #e5602f;
+}
+
+/* The weather on the sky, in two groups: the condition and the temperature (in Doto, like the transport
+   card's minutes), then high, low and humidity, UV (its level in words and colour) and wind, in the
+   transport card's mono. Light when the sky behind is dark. */
+.cw-wx {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  color: #1d1b19;
+}
+.cw-head,
+.cw-facts {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.cw-facts {
+  gap: 5px;
+}
+.cw-cond {
+  font:
+    700 10px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6b655d;
+}
+.cw-t {
+  font:
+    900 18px/1 Doto,
+    Silkscreen,
+    sans-serif;
+  letter-spacing: 0.02em;
+  -webkit-text-stroke: 0.6px currentColor;
+} /* the same as the transport card's minutes */
+.cw-line {
+  display: flex;
+  gap: 9px;
+  font:
+    600 11px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.cw-line:empty {
+  display: none;
+}
+.cw-line em {
+  font-style: normal;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.cw-line .hi {
+  color: #e5602f;
+}
+.cw-line .lo {
+  color: #3a7fb8;
+}
+.cw-line .h {
+  color: #6b655d;
+  gap: 0;
+}
+.cw-uv em {
+  color: var(--uvc);
+}
+.cw-line .drop {
+  width: 6px;
+  height: 8px;
+  margin-right: 3px;
+}
+.cw-line .ic9 {
+  width: 10px;
+  height: 10px;
+  flex: none;
+}
+.cw-col.dark .cw-wx {
+  color: #eef0f8;
+}
+.cw-col.dark .cw-cond,
+.cw-col.dark .cw-line .h {
+  color: #c3c8dc;
+}
+.cw-col.dark .cw-line .hi {
+  color: #ff9a6e;
+}
+.cw-col.dark .cw-line .lo {
+  color: #8fc0ea;
+}
+.cw-col.dark .cw-uv em {
+  color: var(--uvd);
+}
+
+/* A thin ring for the degree sign. */
+.deg {
+  display: inline-block;
+  width: 0.2em;
+  height: 0.2em;
+  border: max(1.5px, 0.045em) solid currentColor;
+  border-radius: 50%;
+  box-sizing: border-box;
+  vertical-align: top;
+  margin: 0.1em 0 0 0.04em;
+}
+
+/* Pixel weather animations (pixel-weather.js). Distances are in grid pixels of the 30-wide scene;
+   --o is each piece's own opacity. */
+.px-bob {
+  animation: px-bob 2.4s steps(2) infinite;
+}
+@keyframes px-bob {
+  50% {
+    transform: translateY(-1px);
+  }
+}
+.px-ra {
+  animation: px-ray 1.8s steps(1) infinite;
+}
+.px-rb {
+  animation: px-ray 1.8s steps(1) infinite -0.9s;
+}
+@keyframes px-ray {
+  50% {
+    opacity: 0.2;
+  }
+}
+.px-tw {
+  animation: px-tw 3s steps(2) infinite;
+}
+@keyframes px-tw {
+  0%,
+  100% {
+    opacity: var(--o, 1);
+  }
+  50% {
+    opacity: calc(var(--o, 1) * 0.3);
+  }
+}
+.px-glow {
+  animation: px-glow 3.2s ease-in-out infinite;
+}
+@keyframes px-glow {
+  50% {
+    opacity: 0.45;
+  }
+}
+.px-rise {
+  animation: px-rise 3.3s linear infinite;
+}
+@keyframes px-rise {
+  0% {
+    transform: translateY(3px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(-9px);
+    opacity: 0;
+  }
+}
+.px-drift {
+  animation: px-drift 8s steps(4) infinite alternate;
+}
+@keyframes px-drift {
+  to {
+    transform: translateX(3px);
+  }
+}
+.px-fall {
+  animation: px-fall linear infinite;
+}
+@keyframes px-fall {
+  0% {
+    transform: translateY(0);
+    opacity: var(--o, 1);
+  }
+  55% {
+    opacity: calc(var(--o, 1) * 0.85);
+  }
+  100% {
+    transform: translateY(20px);
+    opacity: 0.1;
+  }
+}
+.px-snow {
+  animation: px-snow linear infinite;
+}
+@keyframes px-snow {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  50% {
+    transform: translate(2px, 10px);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(0, 20px);
+    opacity: 0.1;
+  }
+}
+.px-blizzard {
+  animation: px-blizzard linear infinite;
+}
+@keyframes px-blizzard {
+  0% {
+    transform: translate(-3px, 0);
+    opacity: var(--o, 1);
+  }
+  60% {
+    opacity: calc(var(--o, 1) * 0.8);
+  }
+  100% {
+    transform: translate(9px, 18px);
+    opacity: 0.1;
+  }
+}
+.px-gust {
+  animation: px-gust 1.6s linear infinite;
+}
+@keyframes px-gust {
+  0% {
+    transform: translateX(-8px);
+    opacity: 0;
+  }
+  12%,
+  78% {
+    opacity: var(--o, 1);
+  }
+  100% {
+    transform: translateX(12px);
+    opacity: 0;
+  }
+}
+.px-leaf {
+  animation: px-leaf 5.2s linear infinite;
+}
+@keyframes px-leaf {
+  0% {
+    transform: translate(-4px, 0) rotate(0);
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(12px, -4px) rotate(180deg);
+  }
+  100% {
+    transform: translate(30px, 3px) rotate(360deg);
+    opacity: 0;
+  }
+}
+.px-fog {
+  animation: px-fog 10s ease-in-out infinite alternate;
+}
+@keyframes px-fog {
+  to {
+    transform: translateX(3px);
+  }
+}
+.px-pour {
+  animation: px-pour 0.8s linear infinite;
+}
+@keyframes px-pour {
+  0% {
+    transform: translate(0, 0);
+    opacity: var(--o, 1);
+  }
+  50% {
+    opacity: calc(var(--o, 1) * 0.7);
+  }
+  100% {
+    transform: translate(-5.6px, 16px);
+    opacity: 0;
+  }
+}
+.px-zap {
+  animation: px-zap 3.6s steps(1) infinite;
+}
+.px-zap2 {
+  animation: px-zap 3.6s steps(1) infinite -1.7s;
+}
+@keyframes px-zap {
+  0%,
+  80% {
+    opacity: 0;
+  }
+  81%,
+  86% {
+    opacity: 1;
+  }
+  87%,
+  90% {
+    opacity: 0;
+  }
+  91%,
+  94% {
+    opacity: 1;
+  }
+  95%,
+  100% {
+    opacity: 0;
+  }
+}
+.px-skyflash {
+  animation: px-skyflash 3.6s steps(1) infinite;
+}
+@keyframes px-skyflash {
+  0%,
+  80% {
+    opacity: 0;
+  }
+  81% {
+    opacity: 0.55;
+  }
+  83% {
+    opacity: 0.25;
+  }
+  86%,
+  90% {
+    opacity: 0;
+  }
+  91% {
+    opacity: 0.4;
+  }
+  94%,
+  100% {
+    opacity: 0;
+  }
+}
+.px-rumble {
+  animation: px-rumble 3.6s steps(1) infinite;
+}
+@keyframes px-rumble {
+  0%,
+  80% {
+    transform: translate(0, 0);
+  }
+  81% {
+    transform: translate(-1px, 0);
+  }
+  83% {
+    transform: translate(1px, 0);
+  }
+  85% {
+    transform: translate(0, 1px);
+  }
+  87%,
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+/* The forecast's small icons move a pixel or two at most. */
+.px-mdrift {
+  animation: px-mdrift 6s steps(2) infinite alternate;
+}
+@keyframes px-mdrift {
+  to {
+    transform: translateX(1px);
+  }
+}
+.px-mfall {
+  animation: px-mfall 1.3s linear infinite;
+}
+@keyframes px-mfall {
+  0% {
+    transform: translateY(0);
+    opacity: var(--o, 1);
+  }
+  100% {
+    transform: translateY(4px);
+    opacity: 0;
+  }
+}
+.px-msnow {
+  animation: px-msnow 2.6s linear infinite;
+}
+@keyframes px-msnow {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  50% {
+    transform: translate(1px, 2px);
+  }
+  100% {
+    transform: translate(0, 4px);
+    opacity: 0;
+  }
+}
+.px-mgust {
+  animation: px-mgust 1.8s linear infinite;
+}
+@keyframes px-mgust {
+  0% {
+    transform: translateX(-3px);
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: var(--o, 1);
+  }
+  100% {
+    transform: translateX(3px);
+    opacity: 0;
+  }
+}
+
+/* Windy and cloudy: the clouds are pushed along quicker and further than usual. */
+.px-blown .px-drift {
+  animation: px-blow 3.2s steps(4) infinite alternate;
+}
+@keyframes px-blow {
+  to {
+    transform: translateX(4px);
+  }
+}
+
+/* Twilight: the sun moves about 1.5× slower as the day winds down. */
+.px-slow .px-bob {
+  animation-duration: 3.6s;
+}
+.px-slow .px-ra,
+.px-slow .px-rb {
+  animation-duration: 2.7s;
+}
+.px-slow .px-rb {
+  animation-delay: -1.35s;
+}
+.px-slow .px-tw {
+  animation-duration: 5s !important;
+}
+
+/* Twemco-style flip cards: white numerals on black split cards with a hinge. */
+.flip {
+  position: relative;
+  width: 76px;
+  height: 62px;
+  border-radius: 8px;
+  perspective: 260px;
+  box-shadow:
+    0 6px 14px rgba(10, 20, 40, 0.35),
+    0 1px 2px rgba(0, 0, 0, 0.4);
+}
+.fh {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  color: #f4f0e6;
+  backface-visibility: hidden;
+}
+.fh.top {
+  top: 0;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(#323236, #232326);
+}
+.fh.bot {
+  bottom: 0;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(#1d1d20, #141416);
+}
+.fh span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 200%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font:
+    700 46px/1 "Helvetica Neue",
+    Helvetica,
+    Arial,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.fh.top span {
+  top: 0;
+}
+.fh.bot span {
+  bottom: 0;
+}
+
+/* Hinge line across the middle, with the little side pins. */
+.flip::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 3;
+}
+.flip::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -3px;
+  right: -3px;
+  height: 9px;
+  margin-top: -4.5px;
+  z-index: 0;
+  background: linear-gradient(
+    90deg,
+    #0d0d0f 0 4px,
+    transparent 4px calc(100% - 4px),
+    #0d0d0f calc(100% - 4px)
+  );
+  border-radius: 2px;
+}
+.flap {
+  z-index: 2;
+}
+.flap.top {
+  transform-origin: 50% 100%;
+  animation: flap-down var(--fd, 0.28s) ease-in both;
+}
+.flap.bot {
+  transform-origin: 50% 0;
+  animation: flap-land var(--fd, 0.28s) ease-out var(--fd, 0.28s) both;
+}
+@keyframes flap-down {
+  to {
+    transform: rotateX(90deg);
+  }
+}
+@keyframes flap-land {
+  from {
+    transform: rotateX(-90deg);
+  }
+  to {
+    transform: rotateX(0);
+  }
+}
+
+/* Forecast */
+.forecast {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.px-icon rect,
+.px-icon g {
+  transform-box: fill-box;
+}
+.range {
+  position: relative;
+  height: 6px;
+  border-radius: 6px;
+  background: rgba(80, 60, 40, 0.08);
+}
+.range i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #6fb2e8, #f2a33a);
+}
+
+/* Weather: the card's pixel sky, big, with each city's now on it; the week in pixel letters. */
+.wx2 {
+  display: grid;
+  gap: 16px;
+}
+.wx2-sky {
+  position: relative;
+  height: 210px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #e6eef3;
+  box-shadow: inset 0 0 0 1px #e2d8c8;
+}
+.wx2-art.cw-sky {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.wx2-now {
+  position: absolute;
+  z-index: 1;
+  top: 16px;
+  left: 20px;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  color: #2f2a25;
+}
+.wx2-now.r {
+  left: auto;
+  right: 20px;
+  justify-items: end;
+  text-align: right;
+}
+.wx2-now.dark {
+  color: #f6efe2;
+}
+.wx2-city {
+  font:
+    700 12px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.wx2-city i {
+  margin-left: 6px;
+  font-style: normal;
+  font-weight: 600;
+  opacity: 0.7;
+}
+.wx2-temp {
+  font:
+    900 46px/1 Doto,
+    Silkscreen,
+    sans-serif;
+  -webkit-text-stroke: 1px currentColor;
+}
+.wx2-cond {
+  font:
+    700 10px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.wx2-days {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.wx2-col {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.wx2-lbl {
+  margin-bottom: 2px;
+  font:
+    700 10px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #8a8178;
+}
+.wx2-day {
+  display: grid;
+  grid-template-columns: 58px 30px minmax(0, 1fr) 34px 34px 110px 34px;
+  align-items: center;
+  gap: 9px;
+  height: 46px;
+  padding: 0 12px;
+  border-radius: 4px;
+  background: #faf7f0;
+  border: 1px solid #e8dfd0;
+}
+.wx2-dn {
+  font:
+    900 15px/1 Doto,
+    Silkscreen,
+    sans-serif;
+  -webkit-text-stroke: 0.5px currentColor;
+  text-transform: uppercase;
+  color: #2f2a25;
+}
+.wx2-day .px-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  display: block;
+}
+.wx2-c {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font:
+    700 10px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b655d;
+}
+.wx2-pop {
+  text-align: right;
+  font:
+    600 10px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  color: #3f7fc1;
+}
+.wx2-lo,
+.wx2-hi {
+  font:
+    900 15px/1 Doto,
+    Silkscreen,
+    sans-serif;
+  -webkit-text-stroke: 0.5px currentColor;
+}
+.wx2-lo {
+  text-align: right;
+  color: #3f7fc1;
+}
+.wx2-hi {
+  color: #e5602f;
+}
+
+/* The temperature range as pixel blocks: the track and the coloured run share the blocks. */
+.wx2-bar {
+  position: relative;
+  height: 10px;
+  background: #e8dfd0;
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
+  mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
+}
+.wx2-bar i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, #7fb6e0, #f2c14e, #e5602f);
+}
+
+/* ---------- At night ---------- */
+html.dark .wx2-sky {
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 220, 0.12);
+}
+html.dark .wx2-day {
+  background: rgba(255, 245, 230, 0.05);
+  border-color: rgba(255, 240, 220, 0.12);
+}
+html.dark .wx2-dn {
+  color: var(--text);
+}
+html.dark .wx2-bar {
+  background: rgba(255, 240, 220, 0.14);
+}

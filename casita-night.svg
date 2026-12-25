@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The same little house at night (shown in dark mode): a crescent moon and stars instead of the sun,
+       dusky walls and roof, and warm light in the windows and the door. -->
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffd76a" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffd76a" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="crescent">
+      <rect width="64" height="64" fill="#fff"/>
+      <circle cx="15.5" cy="10.5" r="5.4" fill="#000"/>
+    </mask>
+  </defs>
+  <!-- moon + stars -->
+  <circle cx="12" cy="13" r="6" fill="#f3e3a6" mask="url(#crescent)"/>
+  <rect x="22" y="5" width="2" height="2" fill="#f3e3a6"/>
+  <rect x="4" y="25" width="1.6" height="1.6" fill="#f3e3a6" opacity="0.8"/>
+  <rect x="57" y="16" width="1.6" height="1.6" fill="#f3e3a6" opacity="0.8"/>
+  <!-- chimney + puff -->
+  <rect x="41" y="12" width="7" height="12" rx="1.5" fill="#7d3a2a"/>
+  <circle cx="47" cy="7" r="2.6" fill="#8f8aa6"/>
+  <circle cx="51.5" cy="4.5" r="1.8" fill="#8f8aa6"/>
+  <!-- ground -->
+  <ellipse cx="32" cy="57.5" rx="25" ry="3" fill="#4a4258"/>
+  <!-- warm glow from the windows -->
+  <ellipse cx="32" cy="44" rx="24" ry="13" fill="url(#glow)"/>
+  <!-- walls -->
+  <rect x="14" y="28" width="36" height="29" rx="3" fill="#a8707a"/>
+  <rect x="14" y="28" width="36" height="5" fill="#8f5d69"/>
+  <!-- roof -->
+  <path d="M7 32 L32 10 L57 32 Z" fill="#8e4636" stroke="#8e4636" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M15 28 L32 13.5 L49 28" fill="none" stroke="#a85a42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- round gable window, lit -->
+  <circle cx="32" cy="23" r="3.6" fill="#ffd76a"/>
+  <!-- windows, lit -->
+  <rect x="18" y="37" width="9" height="9" rx="2" fill="#ffd76a"/>
+  <path d="M22.5 37 V46 M18 41.5 H27" stroke="#8e4636" stroke-width="1.4"/>
+  <rect x="37" y="37" width="9" height="9" rx="2" fill="#ffd76a"/>
+  <path d="M41.5 37 V46 M37 41.5 H46" stroke="#8e4636" stroke-width="1.4"/>
+  <!-- arched door, with a light on -->
+  <path d="M27.5 57 V47 a4.5 4.5 0 0 1 9 0 V57 Z" fill="#c9782f"/>
+  <circle cx="34.2" cy="52" r="0.9" fill="#ffd76a"/>
+  <!-- bushes -->
+  <circle cx="12" cy="54" r="4" fill="#4f6e4a"/>
+  <circle cx="16.5" cy="55.5" r="3" fill="#41603f"/>
+  <circle cx="52" cy="54" r="4" fill="#4f6e4a"/>
+  <circle cx="47.5" cy="55.5" r="3" fill="#41603f"/>
+  <!-- little heart over the door -->
+  <path d="M32 33.6 c0-1.4-2-1.8-2-.2 0 1.2 2 2.2 2 2.8 0-.6 2-1.6 2-2.8 0-1.6-2-1.2-2 .2z" fill="#e06a6a"/>
+</svg>

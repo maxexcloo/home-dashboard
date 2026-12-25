@@ -1,0 +1,27 @@
+[env]
+# Renovate would otherwise load the dashboard's config.js as its own.
+RENOVATE_CONFIG_FILE = "renovate.json5"
+
+[tools]
+oxlint = "latest"
+
+# Development
+[tasks.check]
+depends = ["check:base", "check:javascript", "check:python", "check:shell"]
+
+[tasks."check:javascript"]
+description = "Lint JavaScript & Check Module Preloads"
+run = '''
+set -eu
+oxlint --deny-warnings
+./check.py
+'''
+
+[tasks.serve]
+description = "Serve The Dashboard On Port 8080"
+run = "./serve.py"
+
+# Operations
+[tasks.deploy]
+description = "Deploy The Dashboard To Home Assistant"
+run = "./deploy.sh"

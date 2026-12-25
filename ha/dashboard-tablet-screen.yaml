@@ -1,0 +1,52 @@
+# Home Assistant automation: the dashboard tablet in the hallway follows the hallway.
+# Screen on as soon as someone is in the hallway or the hallway lamp is on; off once nobody has been there for
+# 5 minutes and the lamp is off. With the screen off the display stops drawing power and the dashboard rests.
+#
+# To add it: Settings → Automations & scenes → Create automation → ⋮ → Edit in YAML, paste this, save.
+alias: Dashboard tablet follows the hallway
+description: Screen on when someone is in the hallway or the hallway lamp is on; off after 5 minutes with nobody there and the lamp off.
+mode: restart
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.hallway_presence
+    to: "on"
+    id: here
+  - trigger: state
+    entity_id: light.hallway_lamp
+    to: "on"
+    id: here
+  - trigger: state
+    entity_id: binary_sensor.hallway_presence
+    to: "off"
+    for:
+      minutes: 5
+    id: gone
+  - trigger: state
+    entity_id: light.hallway_lamp
+    to: "off"
+    id: gone
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: here
+        sequence:
+          - action: light.turn_on
+            target:
+              entity_id: light.dashboard_tablet_screen
+      - conditions:
+          - condition: trigger
+            id: gone
+          # Only when the hallway has really been empty for 5 minutes and the lamp is off.
+          - condition: state
+            entity_id: binary_sensor.hallway_presence
+            state: "off"
+            for:
+              minutes: 5
+          - condition: state
+            entity_id: light.hallway_lamp
+            state: "off"
+        sequence:
+          - action: light.turn_off
+            target:
+              entity_id: light.dashboard_tablet_screen

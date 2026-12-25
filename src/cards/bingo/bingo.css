@@ -1,0 +1,408 @@
+/* Bingo's card and popup. */
+.vacuum {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+.bar {
+  height: 6px;
+  border-radius: 6px;
+  background: rgba(80, 60, 40, 0.1);
+  overflow: hidden;
+}
+.bar > i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #22a05a, #3cc477);
+  border-radius: inherit;
+}
+.vac-btns {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 10px;
+  margin-top: auto;
+}
+.vac-btn {
+  cursor: pointer;
+  height: 54px;
+  border-radius: var(--r-tile);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-2);
+  transition:
+    transform 0.2s var(--spring),
+    background 0.2s;
+}
+.vac-btn:active {
+  transform: scale(0.95);
+}
+.vac-btn.primary {
+  color: #fff;
+  background: linear-gradient(180deg, #3a8ee0, #257dd6);
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(37, 125, 214, 0.28);
+}
+.vac-btn.primary.paused {
+  background: linear-gradient(180deg, #37b06a, #22a05a);
+  box-shadow: 0 6px 16px rgba(34, 160, 90, 0.28);
+}
+.vac-btn.pending {
+  animation: pending 1s ease-in-out infinite;
+}
+.vac-btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+@keyframes pending {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* Vacuum detail */
+.vac-detail {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 16px;
+  height: 100%;
+}
+.vac-map {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.vac-map img,
+.vac-map svg {
+  max-width: 100%;
+  max-height: 100%;
+}
+.vac-map .sub {
+  position: absolute;
+  left: 18px;
+  top: 16px;
+}
+.vac-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+.vac-cam {
+  position: relative;
+  height: 210px;
+  flex: none;
+  overflow: hidden;
+}
+.vac-cam .cam {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.vac-cam .nocam {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  padding: 24px;
+  color: var(--text-2);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.vac-cam .nocam .ic {
+  color: var(--text-3);
+}
+.vac-side .vac-btns {
+  grid-template-columns: 1.4fr 1fr 1fr;
+}
+.floor .room-shape {
+  fill: rgba(255, 255, 255, 0.7);
+  stroke: rgba(120, 95, 70, 0.3);
+  stroke-width: 3;
+}
+.floor .room-shape.cur {
+  fill: rgba(37, 125, 214, 0.08);
+  stroke: rgba(37, 125, 214, 0.5);
+}
+.floor text {
+  font:
+    500 15px "SF Pro Display",
+    Inter,
+    system-ui,
+    sans-serif;
+  fill: var(--text-2);
+}
+.floor .plan {
+  fill: none;
+  stroke: rgba(37, 125, 214, 0.12);
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.floor .done {
+  fill: none;
+  stroke: rgba(37, 125, 214, 0.35);
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke-dasharray 3s linear;
+}
+.floor .robot {
+  transition: transform 3s linear;
+}
+.a-vac .vacuum {
+  gap: 10px;
+}
+
+/* The title where TRAIN sits on the transport card: an icon in front, mono capitals, in Bingo's green. */
+.bg-h {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 14px;
+  padding: 0.5px 1px 0 0;
+}
+.bg-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font:
+    700 11px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #1f8a4c;
+}
+
+/* The status box: the word in Space Mono with a dot in its colour; a short line and the battery; a bar of 20 ticks
+   (the battery on the dock, its last tick blinking while it charges; out cleaning, the run's progress). */
+.bx-panel {
+  flex: none;
+  display: grid;
+  padding: 8px 12px 12px;
+  border-radius: 8px;
+  background: #f5efe3;
+  box-shadow: inset 0 0 0 1px #e4dac8;
+}
+.bx-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font:
+    700 13px/1.2 "Space Mono",
+    monospace;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.bx-word i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.bx-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 3px 0 11px;
+  font:
+    700 9px/1.3 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  color: #8a8178;
+  white-space: nowrap;
+}
+.bx-line > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bx-line i {
+  font-style: normal;
+  color: #b8ad9e;
+}
+.bx-bat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  color: #6b625a;
+}
+.bx-ticks {
+  display: flex;
+  gap: 3px;
+  min-width: 0;
+}
+.bx-ticks i {
+  flex: 1;
+  height: 6px;
+  border-radius: 2px;
+  background: #e2d9cb;
+}
+.bx-ticks i.now {
+  animation: bx-tick 1.2s ease-in-out infinite;
+}
+@keyframes bx-tick {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* The house map (map.js), drawn to this box's size; Bingo's bubble when it needs you. */
+.bx-map {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  cursor: pointer;
+}
+
+/* Everything that moves is on its own layer over the still plan, so animating it never redraws the whole house. */
+.bx-move {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+  will-change: transform;
+}
+.bx-bubble {
+  position: absolute;
+  z-index: 2;
+  white-space: nowrap;
+  padding: 5px 9px;
+  border-radius: 5px;
+  background: #fffaf2;
+  color: #c76a10;
+  font:
+    700 9px/1.2 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  box-shadow:
+    0 0 0 1px #efc99f,
+    0 3px 10px rgba(120, 80, 30, 0.14);
+}
+
+/* Its pulse: a stronger edge and a soft halo that fade in and out (only the glow's opacity changes, which is cheap). */
+.bx-bubble::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow:
+    0 0 0 1px #e8a35a,
+    0 0 0 4px rgba(199, 106, 16, 0.14);
+  opacity: 0;
+  will-change: opacity;
+  animation: bx-bubble 2.4s ease-in-out infinite;
+}
+.bx-bubble::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--tx) - 4px);
+  bottom: -4px;
+  width: 8px;
+  height: 8px;
+  background: #fffaf2;
+  transform: rotate(45deg);
+  box-shadow: 1px 1px 0 0 #efc99f;
+}
+.bx-bubble.dn::after {
+  bottom: auto;
+  top: -4px;
+  box-shadow: -1px -1px 0 0 #efc99f;
+}
+@keyframes bx-bubble {
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Two buttons, like keys: a light edge and a soft shadow. */
+.bx-keys {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.bx-key {
+  box-sizing: border-box;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 8px;
+  border: 1px solid #e4dac8;
+  color: #3a352c;
+  font:
+    700 11px/1 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  background: linear-gradient(#f3eee2, #e6dfcd);
+  box-shadow:
+    0 1.5px 0 #e4dac8,
+    0 2px 4px rgba(110, 80, 50, 0.07);
+}
+.bx-key:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 0 0 #e4dac8;
+}
+.bx-key.go {
+  color: #1f8a4c;
+}
+.bx-key.hold {
+  color: #c76a10;
+}
+.bx-key:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.bx-key.pending {
+  animation: pending 1s ease-in-out infinite;
+}
+
+/* ---------- At night ---------- */
+html.dark .floor .room-shape {
+  fill: rgba(255, 245, 230, 0.06);
+  stroke: rgba(255, 240, 220, 0.2);
+}
+
+/* Bingo's status box and buttons. */
+html.dark .bx-panel {
+  background: rgba(255, 245, 230, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 220, 0.1);
+}
+html.dark .bx-line {
+  color: var(--text-3);
+}
+html.dark .bx-bat {
+  color: var(--text-2);
+}
+html.dark .bx-ticks i {
+  background: rgba(255, 240, 220, 0.12);
+}
+html.dark .bx-key {
+  background: rgba(255, 245, 230, 0.08);
+  border-color: rgba(255, 240, 220, 0.12);
+  box-shadow: none;
+  color: var(--text);
+}

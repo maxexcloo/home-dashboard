@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- sun -->
+  <circle cx="12" cy="13" r="6" fill="#f6c24b"/>
+  <!-- chimney + puff -->
+  <rect x="41" y="12" width="7" height="12" rx="1.5" fill="#b8502f"/>
+  <circle cx="47" cy="7" r="2.6" fill="#efe1d2"/>
+  <circle cx="51.5" cy="4.5" r="1.8" fill="#efe1d2"/>
+  <!-- ground -->
+  <ellipse cx="32" cy="57.5" rx="25" ry="3" fill="#e8cdb3"/>
+  <!-- walls -->
+  <rect x="14" y="28" width="36" height="29" rx="3" fill="#f4b3a2"/>
+  <rect x="14" y="28" width="36" height="5" fill="#e99d8b"/>
+  <!-- roof -->
+  <path d="M7 32 L32 10 L57 32 Z" fill="#dd6a3d" stroke="#dd6a3d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M15 28 L32 13.5 L49 28" fill="none" stroke="#f08a55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- round gable window -->
+  <circle cx="32" cy="23" r="3.6" fill="#fff4e3"/>
+  <!-- windows -->
+  <rect x="18" y="37" width="9" height="9" rx="2" fill="#fff4e3"/>
+  <path d="M22.5 37 V46 M18 41.5 H27" stroke="#dd6a3d" stroke-width="1.4"/>
+  <rect x="37" y="37" width="9" height="9" rx="2" fill="#fff4e3"/>
+  <path d="M41.5 37 V46 M37 41.5 H46" stroke="#dd6a3d" stroke-width="1.4"/>
+  <!-- arched door -->
+  <path d="M27.5 57 V47 a4.5 4.5 0 0 1 9 0 V57 Z" fill="#f29a3f"/>
+  <circle cx="34.2" cy="52" r="0.9" fill="#7a3a1c"/>
+  <!-- bushes -->
+  <circle cx="12" cy="54" r="4" fill="#86b46e"/>
+  <circle cx="16.5" cy="55.5" r="3" fill="#6f9f5a"/>
+  <circle cx="52" cy="54" r="4" fill="#86b46e"/>
+  <circle cx="47.5" cy="55.5" r="3" fill="#6f9f5a"/>
+  <!-- little heart over the door -->
+  <path d="M32 33.6 c0-1.4-2-1.8-2-.2 0 1.2 2 2.2 2 2.8 0-.6 2-1.6 2-2.8 0-1.6-2-1.2-2 .2z" fill="#c94f4f"/>
+</svg>

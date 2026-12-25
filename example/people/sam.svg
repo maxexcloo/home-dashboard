@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- Placeholder portrait for Sam: replace with a photo (or set `photo` in config.js) -->
+  <rect width="96" height="96" fill="#d4e3f6"/>
+  <path d="M16 96c2-18 15-28 32-28s30 10 32 28z" fill="#3f78c8"/>
+  <path d="M40 66l8 9 8-9" fill="#e9eef6"/>
+  <rect x="42" y="56" width="12" height="14" rx="5" fill="#e4bb9b"/>
+  <ellipse cx="48" cy="45" rx="15" ry="17" fill="#ecc7a8"/>
+  <path d="M33 42c-1-12 6-19 15-19 10 0 16 7 15 18-3-6-8-8-15-8-6 0-11 3-15 9z" fill="#6b4a33"/>
+  <circle cx="42" cy="47" r="1.6" fill="#3a2a22"/><circle cx="54" cy="47" r="1.6" fill="#3a2a22"/>
+  <path d="M43.5 54c2.5 2 6.5 2 9 0" stroke="#a8644f" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+</svg>
