@@ -16,7 +16,7 @@ export function collectEntityIds(obj, out = new Set()) {
   return out;
 }
 
-export const useMock = params.has("mock") ? params.get("mock") !== "0" : C.mock || !C.ha.token;
+export const useMock = params.has("mock") ? params.get("mock") !== "0" : !C.ha.token;
 
 // Transport NSW trip sensors come in families; subscribe to each trip's delay, line, arrival and feed status too.
 export const transportSibling = (id, suffix) => id.replace(/_departure_from_origin$/, suffix);

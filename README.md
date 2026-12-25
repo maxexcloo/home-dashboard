@@ -4,39 +4,23 @@ Home Assistant wall dashboard for a 2944 × 1840 Android tablet: weather, people
 transport, Bingo (the vacuum), air quality, photos and cameras. It is a static
 page with no build step, drawn on a fixed 1472 × 920 canvas and scaled to fit.
 
-```sh
-mise run serve   # http://localhost:8080, proxying REST calls to Home Assistant
-mise run check   # formatting, linting, scripts and workflows
-```
-
-Add `?mock=1` or `?mock=0` to force demo or live data, `?theme=dark` or
-`?theme=light` to pin the theme and `?rest=1` to try the screensaver pause.
-
-## Layout
-
-- `example/`: templates for the private files
-- `src/app.js`: starts everything and redraws a card when its entities change
-- `src/cards/<card>/`: each card's code, popup and styles
-- `src/data/`: live state (`home.js`), Home Assistant client and demo data
-- `src/header/`: connection button and day/night switch
-- `src/kiosk/`: scaling, resting under the screensaver and reloading updates
-- `src/lib/`, `src/styles/`: shared code and styles
-- `ha/`: Home Assistant automations to paste in
-
 ## Setup
+
+Copy the private files Git ignores, then fill them in:
 
 ```sh
 cp -Rn example/. .
 ```
 
-This copies the private files Git ignores, with demo data switched on:
-
-- `config.js`: set `mock: false`, `ha.url`, the entity IDs and Bingo's floor
-  plan. Missing entities show "—"; tap the status pill to list them.
+- `settings.js`: names, places, entity IDs and a long-lived access token
+  (Profile → Security) for a non-admin Home Assistant user. Without a token the
+  dashboard shows demo data. Anyone who can load the page can read this file, so
+  keep the dashboard off the internet.
 - `memories/`, `people/`: your photos.
-- `secrets.js`: a long-lived access token (Profile → Security) for a non-admin
-  Home Assistant user. Anyone who can load the page can read it, so keep the
-  dashboard off the internet.
+
+Everything else, such as colours, cities and timings, is in
+[`src/lib/config.js`](src/lib/config.js). Missing entities show "—"; tap the
+status pill to list them.
 
 ### Data Sources
 
@@ -49,16 +33,47 @@ This copies the private files Git ignores, with demo data switched on:
 - **Map:** Leaflet and OpenStreetMap, loaded from the internet when opened.
 - **Memories:** add photos to `memories/` and `memories.json`. Today's date in
   earlier years shows first, then the nearest date within a week, then any photo
-  tagged `memories.favourite`.
+  tagged with `memories-favourite`.
 - **People:** the iPhone Companion app provides location, battery and the
   `notify.mobile_app_*` service used by Ping. Calendars with a `person` show on
   that person's page.
 - **Reminders:** see [Apple Reminders](ha/apple-reminders-setup.md).
+- **Tablet Screen:** [an automation](ha/dashboard-tablet-screen.yaml) turns it on
+  and off with the hallway.
 - **Weather:** one weather entity per city.
 
 ## Deployment
 
-Each push to `main` publishes `ghcr.io/maxexcloo/home-dashboard`. Mount
-`config.js` and `secrets.js` into `/app`, plus `memories/` and `people/` for your
-own photos, and serve port 8080 behind a private address. The dashboard reloads
-itself when the container restarts.
+Pushes to `main` publish `ghcr.io/maxexcloo/home-dashboard`, tagged `latest` and
+`<date>-<workflow-run-number>`. Mount `settings.js` into `/app`, plus `memories/`
+and `people/` for your own photos, and serve port 8080 behind a private address.
+The dashboard reloads itself when the container restarts.
+
+[Kubelab](https://github.com/maxexcloo/kubelab/tree/main/apps/base/home-dashboard)
+runs mine, with each setting a field of the same name in 1Password.
+
+## Development
+
+Install the [shared Mise configuration](https://github.com/maxexcloo/dotfiles#shared-tools--tasks)
+before running local Mise tasks:
+
+```sh
+mise run check
+mise run serve   # http://localhost:8080, proxying REST calls to Home Assistant
+```
+
+Add `?mock=1` or `?mock=0` to force demo or live data, `?theme=dark` or
+`?theme=light` to pin the theme and `?rest=1` to try the screensaver pause.
+
+- `example/`: templates for the private files
+- `ha/`: Home Assistant automations to paste in
+- `src/app.js`: starts everything and redraws a card when its entities change
+- `src/cards/<card>/`: each card's code, popup and styles
+- `src/data/`: live state (`home.js`), Home Assistant client and demo data
+- `src/header/`: connection button and day/night switch
+- `src/kiosk/`: scaling, resting under the screensaver and reloading updates
+- `src/lib/`, `src/styles/`: configuration, shared code and styles
+
+## Licence
+
+AGPL-3.0 - see [LICENSE](LICENSE).

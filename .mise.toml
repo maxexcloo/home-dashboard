@@ -1,7 +1,3 @@
-[env]
-# Renovate would otherwise load the dashboard's config.js as its own.
-RENOVATE_CONFIG_FILE = "renovate.json5"
-
 [tools]
 oxlint = "latest"
 

@@ -11,7 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 HA_URL = re.search(
-    r'url:\s*"(https?://[^"]+)"', (ROOT / "config.js").read_text(encoding="utf-8")
+    r'"home-assistant-url":\s*"([^"]+)"',
+    (ROOT / "settings.js").read_text(encoding="utf-8"),
 )[1]
 
 VERSION = str(time.time_ns()).encode()

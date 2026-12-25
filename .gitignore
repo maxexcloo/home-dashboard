@@ -1,7 +1,6 @@
 # Copied from example/
-/config.js
 /memories/
 /people/
-/secrets.js
+/settings.js
 
 .DS_Store
