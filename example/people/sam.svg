@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
-  <!-- Placeholder portrait for Sam: replace with a photo (or set `photo` in config.js) -->
+  <!-- Placeholder portrait for Sam: replace with a photo (or set its path in settings.js) -->
   <rect width="96" height="96" fill="#d4e3f6"/>
   <path d="M16 96c2-18 15-28 32-28s30 10 32 28z" fill="#3f78c8"/>
   <path d="M40 66l8 9 8-9" fill="#e9eef6"/>
