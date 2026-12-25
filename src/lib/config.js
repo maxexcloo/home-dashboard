@@ -10,8 +10,8 @@ const person = (n, color) => ({
   color,
   photo: S[`person-${n}-photo`],
   person: S[`person-${n}-entity`],
-  battery: `sensor.${S[`person-${n}-phone`]}_battery_level`,
-  location: `sensor.${S[`person-${n}-phone`]}_geocoded_location`,
+  battery: `sensor.portable_${S[`person-${n}-phone`]}_battery_level`,
+  location: `sensor.portable_${S[`person-${n}-phone`]}_geocoded_location`,
   notify: `notify.mobile_app_${S[`person-${n}-phone`]}`,
   reminders: S[`person-${n}-reminders`],
 });
@@ -156,10 +156,10 @@ export const C = {
     rotateSeconds: 30,
   },
 
-  // Shared reminders from a Home Assistant to-do list (todo.*), shown under the two of them.
+  // Each person's reminders come from a Home Assistant to-do list (todo.*).
   // `show` = how many open reminders fit on the strip; the rest open in a full list.
   // Fed from Apple Reminders by an iPhone Shortcut + the automation in ha/apple-reminders-sync.yaml.
-  reminders: { entity: "todo.apple_reminders", title: "Reminders", show: 2 },
+  reminders: { title: "Reminders", show: 2 },
   // The handwriting on the people card to start with; tap "Today" on the card to try others.
   handwriting: "Sedgwick Ave",
 

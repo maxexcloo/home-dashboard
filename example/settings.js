@@ -14,7 +14,7 @@ window.DASHBOARD_SETTINGS = {
   "weather-seoul": "weather.seoul",
   "weather-sydney": "weather.sydney",
 
-  // People: `phone` is the Companion app's device name in its entity IDs
+  // People: `phone` is the device name in notify.mobile_app_<phone> and sensor.portable_<phone>_*
   "calendar-shared": "calendar.together",
   "person-1-calendar": "calendar.alex",
   "person-1-entity": "person.alex",

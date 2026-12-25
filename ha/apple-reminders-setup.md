@@ -10,8 +10,8 @@ complete it in Apple Reminders. Syncing only works on the home Wi-Fi (the webhoo
 
 1. **Settings → Devices & services → Add integration**, search **Local To-do**.
 2. Name it **Apple Reminders** → Submit. This creates `todo.apple_reminders`
-   (check the entity ID matches; if not, update `reminders.entity` in `src/lib/config.js` and the
-   automation).
+   (check the entity ID matches; if not, update the automation), then
+   set it as `person-1-reminders` and `person-2-reminders` in `settings.js`.
 
 ## 2. Home Assistant: Add the Sync Automation
 
