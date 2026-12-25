@@ -1054,7 +1054,7 @@
   filter: saturate(0.55) sepia(0.12) brightness(1.04);
 } /* soften OSM colours to the warm theme */
 
-/* ---------- At night ---------- */
+/* ---------- At Night ---------- */
 html.dark .rem-list .rem {
   background: rgba(255, 245, 230, 0.06);
 }

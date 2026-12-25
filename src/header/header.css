@@ -149,7 +149,7 @@ h1 {
   color: #c98a12;
 }
 
-/* ---------- At night ---------- */
+/* ---------- At Night ---------- */
 html.dark #status {
   background: rgba(255, 245, 230, 0.06);
   box-shadow: inset 0 0 0 1px rgba(var(--c, 255, 240, 220), 0.5);

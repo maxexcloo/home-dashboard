@@ -5,9 +5,8 @@ transport, Bingo (the vacuum), air quality, photos and cameras. It is a static
 page with no build step, drawn on a fixed 1472 × 920 canvas and scaled to fit.
 
 ```sh
-mise run serve    # http://localhost:8080, proxying REST calls to Home Assistant
-mise run check    # formatting, linting, scripts and workflows
-mise run deploy   # publish to Home Assistant; the tablet switches over by itself
+mise run serve   # http://localhost:8080, proxying REST calls to Home Assistant
+mise run check   # formatting, linting, scripts and workflows
 ```
 
 Add `?mock=1` or `?mock=0` to force demo or live data, `?theme=dark` or
@@ -20,7 +19,7 @@ Add `?mock=1` or `?mock=0` to force demo or live data, `?theme=dark` or
 - `src/cards/<card>/`: each card's code, popup and styles
 - `src/data/`: live state (`home.js`), Home Assistant client and demo data
 - `src/header/`: connection button and day/night switch
-- `src/kiosk/`: scaling, resting under the screensaver and version switching
+- `src/kiosk/`: scaling, resting under the screensaver and reloading updates
 - `src/lib/`, `src/styles/`: shared code and styles
 - `ha/`: Home Assistant automations to paste in
 
@@ -39,9 +38,6 @@ This copies the private files Git ignores, with demo data switched on:
   Home Assistant user. Anyone who can load the page can read it, so keep the
   dashboard off the internet.
 
-To deploy, add a `home-dashboard` host to `~/.ssh/config` that logs in to Home
-Assistant's SSH add-on.
-
 ### Data Sources
 
 - **Air Quality:** rated on PM2.5 (≤ 12 good, ≤ 35 moderate), CO₂ (≤ 800,
@@ -59,3 +55,10 @@ Assistant's SSH add-on.
   that person's page.
 - **Reminders:** see [Apple Reminders](ha/apple-reminders-setup.md).
 - **Weather:** one weather entity per city.
+
+## Deployment
+
+Each push to `main` publishes `ghcr.io/maxexcloo/home-dashboard`. Mount
+`config.js` and `secrets.js` into `/app`, plus `memories/` and `people/` for your
+own photos, and serve port 8080 behind a private address. The dashboard reloads
+itself when the container restarts.

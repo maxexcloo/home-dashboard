@@ -10,12 +10,8 @@ export class HAClient {
   constructor({ ha }, entityIds) {
     this.url = ha.url.replace(/\/$/, "");
     this.token = ha.token;
-    // Optional same-origin proxy for REST calls (see serve.py), avoiding CORS setup in HA. Not needed (and not
-    // there) when Home Assistant serves the dashboard itself from www (under /local/, see deploy.sh), by whatever
-    // address the page was opened with (the tablet uses HA's IP): then REST goes straight to that same origin.
-    this.restBase = location.pathname.startsWith("/local/")
-      ? location.origin
-      : (ha.restBase ?? this.url);
+    // serve.py's same-origin proxy for REST calls, avoiding CORS setup in Home Assistant.
+    this.restBase = ha.restBase ?? this.url;
     this.entityIds = entityIds;
     this.states = new Map();
     this.listeners = { state: new Set(), status: new Set() };

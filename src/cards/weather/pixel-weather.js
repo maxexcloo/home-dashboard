@@ -278,7 +278,7 @@ const sun = (x, y, k, L) => sunAt(x + 8.5 * k, y + 8.5 * k, k, L);
 // A little left of centre across the stub, middle at height cy; dx nudges it further left.
 const sunMid = (cy, k, L, dx = 0) => sun((30 - 17 * k) / 2 - 3 + dx, cy - 8.5 * k, k, L);
 
-// ---------- Clouds, falling things, wind ----------
+// ---------- Clouds, Falling Things, Wind ----------
 // A cloud group, moving as one: a dimmer medium cloud behind the bright blocky cloud.
 const group = (x, y, k, dark = false, d = 0) =>
   `<g transform="translate(${x} ${y}) scale(${k})"><g class="px-drift" style="animation-delay:${d}s">${g(backOf(dark)(MID), -5, -1)}${g(dark ? grey(CLOUD) : CLOUD, 0, 0)}</g></g>`;
@@ -588,7 +588,7 @@ export function pxParts(scene) {
   return { stops, art: art() };
 }
 
-// ---------- Small icons ----------
+// ---------- Small Icons ----------
 // A 13×13 pixel window onto the scene for each forecast day: the deeper end of the scene's own sky
 // (so white clouds and snow stand out) with a tiny animated sun, moon, cloud, rain, snow, hail,
 // bolt or wind.
