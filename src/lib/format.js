@@ -28,10 +28,10 @@ export const weekday = (d, tz, style = "short") =>
 export function ago(iso) {
   if (!iso) return "";
   const m = Math.round((Date.now() - Date.parse(iso)) / MIN);
-  if (m < 1) return "just now";
-  if (m < 60) return `${m} min ago`;
-  if (m < 1440) return `${Math.round(m / 60)} hr ago`;
-  return `${Math.round(m / 1440)} d ago`;
+  if (m < 1) return "Just Now";
+  if (m < 60) return `${m} Min Ago`;
+  if (m < 1440) return `${Math.round(m / 60)} Hr Ago`;
+  return `${Math.round(m / 1440)} d Ago`;
 }
 
 export function duration(ms) {
@@ -55,7 +55,7 @@ export const utcOffset = (tz, now) =>
 export const inTime = (ms) => {
   const m = Math.max(1, Math.round(ms / MIN)),
     h = Math.floor(m / 60);
-  return `in ${h ? `${h}h ` : ""}${h && !(m % 60) ? "" : `${m % 60}m`}`.trim();
+  return `In ${h ? `${h}h ` : ""}${h && !(m % 60) ? "" : `${m % 60}m`}`.trim();
 };
 
 export const clock24 = (t) => {

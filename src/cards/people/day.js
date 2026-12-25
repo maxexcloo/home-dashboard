@@ -44,7 +44,7 @@ export function personDay(p, [from, to]) {
     return `${len}<span class="jd-ev ${kind} c-${info.color ?? p.color}" style="top:${y(row)}"><span class="n">${esc(e.summary)}</span>${shared ? LINE_ICON.heart : ""}<b class="st">${status}</b></span>`;
   });
   const done = dayDone(p);
-  return `<div class="jd" style="--row:calc(100% / ${to - from})">${rows.join("")}${items.join("") || (done ? "" : `<span class="jd-empty">Nothing on today</span>`)}${done ? tomorrowNote(p) : ""}</div>`;
+  return `<div class="jd" style="--row:calc(100% / ${to - from})">${rows.join("")}${items.join("") || (done ? "" : `<span class="jd-empty">Nothing on Today</span>`)}${done ? tomorrowNote(p) : ""}</div>`;
 }
 
 // Once today's done, tomorrow on a sticky note stuck over the empty rows.
@@ -57,7 +57,7 @@ function tomorrowNote(p) {
         `<span class="sn-l${e.allDay ? " all" : ""}">${e.allDay ? "" : `<b>${whenOf(e)}</b>`}<span class="hand">${esc(e.summary)}</span>${sharedFor(e, p) ? LINE_ICON.heart : ""}</span>`,
     )
     .join("");
-  return `<div class="sticky"><i class="sn-tape"></i><span class="sn-h">Tomorrow</span>${lines || `<span class="sn-l"><span class="hand quiet">Nothing yet</span></span>`}${next.length > 4 ? `<em>+${next.length - 4} more</em>` : ""}</div>`;
+  return `<div class="sticky"><i class="sn-tape"></i><span class="sn-h">Tomorrow</span>${lines || `<span class="sn-l"><span class="hand quiet">Nothing Yet</span></span>`}${next.length > 4 ? `<em>+${next.length - 4} more</em>` : ""}</div>`;
 }
 
 // Today's all-day plans, written after the date: the first, and how many more.
@@ -72,7 +72,7 @@ export function allDayLine(p) {
 export function tomorrowLine(p) {
   const next = tomorrowOf(p);
   if (!next.length)
-    return `<div class="tmr"><span class="tmr-l">Tomorrow</span><span class="tmr-n hand quiet">Nothing yet</span></div>`;
+    return `<div class="tmr"><span class="tmr-l">Tomorrow</span><span class="tmr-n hand quiet">Nothing Yet</span></div>`;
   const [first] = next,
     shared = sharedFor(first, p);
   return `<div class="tmr"><span class="tmr-l">Tomorrow</span><span class="tmr-t">${whenOf(first)}</span><span class="tmr-n hand">${esc(first.summary)}</span>${shared ? LINE_ICON.heart : ""}${next.length > 1 ? `<em>+${next.length - 1}</em>` : ""}</div>`;

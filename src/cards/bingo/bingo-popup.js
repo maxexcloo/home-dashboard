@@ -92,12 +92,12 @@ function openVacuum() {
   openModal(
     `${C.vacuum.name ?? "Vacuum"}`,
     `<div class="vac-detail">
-      <div class="tile vac-map"><span class="sub">House map</span><div id="vac-map-body" style="display:contents"></div></div>
+      <div class="tile vac-map"><span class="sub">House Map</span><div id="vac-map-body" style="display:contents"></div></div>
       <div class="vac-side">
         <div class="tile vac-cam">${
           cam
-            ? camMarkup({ name: `${C.vacuum.name} camera`, entity: cam, tint: "blue" })
-            : `<div class="nocam">${icon("videoOff", 26)}<b>Camera not available</b>Roborock's camera isn't exposed through Home Assistant's Roborock integration, so it can't be shown here yet.</div>`
+            ? camMarkup({ name: `${C.vacuum.name} Camera`, entity: cam, tint: "blue" })
+            : `<div class="nocam">${icon("videoOff", 26)}<b>Camera Not Available</b>Roborock's camera isn't exposed through Home Assistant's Roborock integration, so it can't be shown here yet.</div>`
         }</div>
         <div class="facts two" id="vac-facts"></div>
         <div class="vac-btns" id="vac-ctl"></div>

@@ -19,16 +19,16 @@ export function openDepartures() {
     return left < 0
       ? ["Departed", "gone"]
       : d.delay > 0
-        ? [`${d.delay} min late`, "late"]
+        ? [`${d.delay} Min Late`, "late"]
         : left < 2 * MIN
           ? ["Boarding", "now"]
           : !d.live
             ? ["Timetabled", "tt"]
-            : ["On time", "ok"];
+            : ["On Time", "ok"];
   };
   const inMins = (d) => {
     const left = leaves(d) - now;
-    return left < 0 ? "gone" : left < MIN ? "now" : `in ${duration(left)}`;
+    return left < 0 ? "Gone" : left < MIN ? "Now" : `In ${duration(left)}`;
   };
   const card = (g, kind) => {
     const all = departuresOf(g);
@@ -45,11 +45,11 @@ export function openDepartures() {
     const place = end && !end.toLowerCase().includes(g.to.toLowerCase()) ? end : g.to; // where the arrival times are for
     const head = `<div class="dc-h"><b>To ${esc(g.to)}</b><span class="db-line ${kind}">${esc(line)}</span>${trips.length ? `<span class="dc-trip">${trips[trips.length >> 1]} min trip</span>` : ""}</div>`;
     const [next, ...later] = rows;
-    if (!next) return `<div class="dc">${head}<p class="dc-none">No departures right now</p></div>`;
+    if (!next) return `<div class="dc">${head}<p class="dc-none">No Departures Right Now</p></div>`;
     const [st, cls] = stateOf(next);
     return `<div class="dc">${head}
       <div class="dc-next ${cls}">
-        <span class="dc-lbl">Next · leaves ${esc(C.home.suburb)}</span><span class="dc-lbl">Arrives ${esc(place)}</span>
+        <span class="dc-lbl">Next · Leaves ${esc(C.home.suburb)}</span><span class="dc-lbl">Arrives ${esc(place)}</span>
         <b class="dc-time">${hm(leaves(next))}</b><b class="dc-time arr">${next.arrive ? hm(next.arrive) : "—"}</b>
         <span class="dc-sub"><b class="dc-in">${inMins(next)}</b>${next.delay > 0 ? ` · was ${hm(next.t)}` : ""}</span><span class="dc-st">${st}</span></div>
       ${
@@ -75,7 +75,7 @@ export function openDepartures() {
     })
     .join("");
   openModal(
-    "Departures & arrivals",
+    "Departures & Arrivals",
     `<div class="db">${panels}</div><p class="db-foot">Live times from Transport NSW, as of ${hm(now)}</p>`,
     { size: "wide" },
   );

@@ -33,7 +33,7 @@ export function openAirPopup() {
       <div class="aq-g"><span class="aq-gl">Dust · PM2.5 <b>${fmt(v.pm25)}</b> µg/m³</span><div class="aq-chart" data-pm="${i}">${airChart(pmHist[r.pm25]?.pts ?? [], v.pm25, `pm${i}`, PM)}</div>${axis}</div>
     </div>`;
   });
-  openModal("Air quality", `<div class="aq-pop">${secs.join("")}</div>`, {
+  openModal("Air Quality", `<div class="aq-pop">${secs.join("")}</div>`, {
     onOpen: (body) => {
       requestAnimationFrame(placeAirLinks);
       // The dust's day, fetched when the popup opens (the card doesn't need it).

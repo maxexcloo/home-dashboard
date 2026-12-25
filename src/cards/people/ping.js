@@ -20,7 +20,7 @@ export function openPing(i) {
     `Ping ${p.name}`,
     `<div class="detail">
       <div class="detail-top c-${p.color}">${avatar(p, "xl")}
-        <div><h3>Send ${esc(p.name)} a quick note</h3><div class="m">Pops up on ${esc(p.name)}'s iPhone straight away</div></div></div>
+        <div><h3>Send ${esc(p.name)} a Quick Note</h3><div class="m">Pops up on ${esc(p.name)}'s iPhone straight away</div></div></div>
       <div class="ping-grid">${messages.map((m, j) => `<button class="tile action" data-m="${j}">${esc(m)}</button>`).join("")}</div>
     </div>`,
     {

@@ -34,7 +34,7 @@ export function openForecastPopup() {
   const cols = cities.map((c) => {
     const a = st(c.weather)?.attributes ?? {};
     const days = (forecasts[c.weather] ?? []).slice(0, 7);
-    return `<div class="wx2-col"><span class="wx2-lbl">${esc(c.label)} · 7 days</span>${
+    return `<div class="wx2-col"><span class="wx2-lbl">${esc(c.label)} · 7 Days</span>${
       days
         .map((f, i) => {
           const [, flabel] = wx(f.condition);
@@ -47,7 +47,7 @@ export function openForecastPopup() {
           <span class="wx2-pop">${f.precipitation_probability >= 20 ? `${round(f.precipitation_probability)}%` : ""}</span>
           <b class="wx2-lo">${round(l)}°</b><span class="wx2-bar"><i style="left:${pos(l)}%;right:${100 - pos(f.temperature)}%"></i></span><b class="wx2-hi">${round(f.temperature)}°</b></div>`;
         })
-        .join("") || `<div class="empty">No forecast available</div>`
+        .join("") || `<div class="empty">No Forecast Available</div>`
     }</div>`;
   });
   openModal(
