@@ -326,7 +326,7 @@ hr {
   animation-play-state: paused !important;
 } /* the looping ones stop with their clock (js/lib/ticker.js) */
 
-/* ---------- At night ---------- */
+/* ---------- At Night ---------- */
 
 /* Dark mode, after dark at home (a "dark" class on <html>, set by src/header/theme.js from sunset and sunrise; ?theme=dark
    or ?theme=light pins it). A warm charcoal version of the day look: the same glassy cards and soft glows,

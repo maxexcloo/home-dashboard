@@ -24,7 +24,7 @@ const LEAVE = 0.2; // minutes it takes to run off the far edge once it has gone 
 const HOLD = 10; // most minutes a service waits at the home stop past its time while the feed still lists it
 const POOL = 2; // vehicles per direction, so the next service can come in while one is still on the scene
 
-// ---------- The home stops in pixels: the station and the wharf ----------
+// ---------- The Home Stops in Pixels: The Station & the Wharf ----------
 
 const PAL = {
   A: "#e9edf0",
@@ -153,7 +153,7 @@ export const placeSvg = (mode) => {
   return `<svg class="place" viewBox="0 0 ${rows[0].length} ${rows.length}" width="${rows[0].length * 3}" height="${rows.length * 3}" shape-rendering="crispEdges" aria-label="${esc(C.home.suburb)} ${mode === "Ferry" ? "wharf" : "station"}">${r}${EXTRA[mode]}</svg>`;
 };
 
-// ---------- The card ----------
+// ---------- The Card ----------
 
 // When it rains (a "rain" class on #transport): drops landing on the water or the grass, each a tiny
 // splash that spreads and fades, scattered along the scene at their own moments.

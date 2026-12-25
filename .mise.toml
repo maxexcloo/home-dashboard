@@ -20,8 +20,3 @@ oxlint --deny-warnings
 [tasks.serve]
 description = "Serve The Dashboard On Port 8080"
 run = "./serve.py"
-
-# Operations
-[tasks.deploy]
-description = "Deploy The Dashboard To Home Assistant"
-run = "./deploy.sh"
