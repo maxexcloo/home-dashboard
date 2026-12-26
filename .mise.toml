@@ -3,7 +3,7 @@ oxlint = "latest"
 
 # Development
 [tasks.check]
-depends = ["check:base", "check:javascript", "check:python", "check:shell"]
+depends = ["check:base", "check:javascript", "check:python"]
 
 [tasks."check:javascript"]
 description = "Lint JavaScript & Check Module Preloads"
