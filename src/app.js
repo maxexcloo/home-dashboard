@@ -8,8 +8,7 @@ import { refreshAirHistory, renderAir } from "./cards/air/air.js";
 import { onVacuumTap } from "./cards/bingo/bingo-popup.js";
 import { renderVacuum } from "./cards/bingo/bingo.js";
 import { buildCameras, renderCameras, tickCameraTimestamps } from "./cards/cameras/cameras.js";
-import { applyHand, openHands } from "./cards/people/handwriting.js";
-import { openMap } from "./cards/people/map-popup.js";
+import { refreshHolidays } from "./cards/people/holidays.js";
 import { renderPeople } from "./cards/people/people.js";
 import { openPerson } from "./cards/people/person-popup.js";
 import { openPing } from "./cards/people/ping.js";
@@ -36,7 +35,7 @@ import "./kiosk/update.js";
 
 const CARDS = [
   { name: "weather", render: renderToday, from: C.cities },
-  { name: "people", render: renderPeople, from: [C.people, C.friends] },
+  { name: "people", render: renderPeople, from: C.people },
   { name: "transport", render: renderTransport, from: [C.transport, C.cities[0]] },
   { name: "bingo", render: renderVacuum, from: C.vacuum },
   { name: "air", render: renderAir, from: C.airQuality },
@@ -84,14 +83,9 @@ function init() {
   $("#people").addEventListener("click", (e) => {
     const ping = e.target.closest("[data-ping]");
     if (ping) return openPing(+ping.dataset.ping);
-    if (e.target.closest("[data-hands]")) return openHands();
     if (e.target.closest(".todo, [data-more]")) return onReminderTap(e);
     const t = e.target.closest("[data-p]");
     if (t) openPerson(+t.dataset.p);
-  });
-  $("#friends").addEventListener("click", (e) => {
-    const t = e.target.closest("[data-f]");
-    if (t) openMap(`f${t.dataset.f}`);
   });
   $("#trans-card").addEventListener("click", openDepartures);
   $("#theme-toggle").addEventListener("click", toggleTheme);
@@ -112,11 +106,11 @@ function init() {
     "state",
     (ids) => (!ids || remEntities().some((e) => ids.has?.(e))) && refreshReminders(),
   );
-  applyHand();
   provider.on("status", (s) => {
     renderStatus(s);
     if (s === "connected" || s === "mock" || s === "sample") {
       refreshEvents();
+      refreshHolidays();
       refreshReminders();
       refreshForecasts();
       refreshAirHistory(true);
@@ -141,6 +135,7 @@ function init() {
   }, 1000);
   setInterval(nextMemory, (C.memories?.rotateSeconds ?? 30) * 1000);
   setInterval(refreshEvents, 5 * MIN);
+  setInterval(refreshHolidays, 5 * MIN);
   setInterval(refreshReminders, 5 * MIN);
   setInterval(refreshForecasts, 30 * MIN);
   setInterval(refreshAirHistory, 5 * MIN);

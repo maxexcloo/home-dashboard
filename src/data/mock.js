@@ -104,11 +104,6 @@ export class MockProvider {
         lon: 151.2063,
       },
     ];
-    const friends = [
-      { ago: 6, place: "Bondi Beach", area: "Bondi", lat: -33.8915, lon: 151.2767 },
-      { ago: 25, place: "Manly Wharf", area: "Manly", lat: -33.8002, lon: 151.2843 },
-      { ago: 2, place: "King Street", area: "Newtown", lat: -33.896, lon: 151.18 },
-    ];
     const place = (entity, location, m) => {
       this._set(entity, "not_home", { latitude: m.lat, longitude: m.lon, gps_accuracy: 12 }, m.ago);
       this._set(
@@ -123,7 +118,6 @@ export class MockProvider {
       place(p.person, p.location, m);
       this._set(p.battery, m.battery, { unit_of_measurement: "%" }, m.ago);
     });
-    c.friends.forEach((f, i) => place(f.entity, f.location, friends[i % friends.length]));
 
     const air = [
       { pm25: 8, co2: 620, voc: 120, temperature: 23.4, humidity: 52 },
@@ -299,6 +293,10 @@ export class MockProvider {
         precipitation_probability: condition === "rainy" ? 70 : condition === "cloudy" ? 30 : 5,
       };
     });
+  }
+
+  async fetchHolidays() {
+    return [];
   }
 
   async fetchCalendarEvents() {

@@ -5,7 +5,7 @@ import { C } from "../../lib/config.js";
 import { esc } from "../../lib/dom.js";
 import { cap } from "../../lib/format.js";
 
-export const trackerOf = (e) => e.person ?? e.entity;
+export const trackerOf = (e) => e.person;
 
 export function placeOf(e) {
   const tracker = st(trackerOf(e));

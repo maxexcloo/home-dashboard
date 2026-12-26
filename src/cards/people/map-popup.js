@@ -31,27 +31,14 @@ function loadLeaflet() {
 }
 
 function mapEntries() {
-  const list = [
-    ...C.people.map((p, i) => ({
-      key: `p${i}`,
-      name: p.name,
-      color: p.color,
-      src: p,
-      group: "Family",
-    })),
-    ...(C.friends ?? []).map((f, i) => ({
-      key: `f${i}`,
-      name: f.name,
-      color: f.color ?? "grey",
-      src: f,
-      group: "Friends",
-    })),
-  ];
-  return list.map((e) => ({
-    ...e,
-    coords: coordsOf(e.src),
-    place: placeOf(e.src),
-    seen: seenOf(e.src),
+  return C.people.map((p, i) => ({
+    key: `p${i}`,
+    name: p.name,
+    color: p.color,
+    src: p,
+    coords: coordsOf(p),
+    place: placeOf(p),
+    seen: seenOf(p),
   }));
 }
 
@@ -73,18 +60,7 @@ export function openMap(focus) {
     `<div class="map-wrap">
       <div class="map" id="map"><div class="map-msg">Loading Map…</div></div>
       <div class="map-list">
-        <div class="label">Family</div>${entries
-          .filter((e) => e.group === "Family")
-          .map(row)
-          .join("")}
-        ${
-          C.friends?.length
-            ? `<div class="label">Friends</div>${entries
-                .filter((e) => e.group === "Friends")
-                .map(row)
-                .join("")}`
-            : ""
-        }
+        <div class="label">Family</div>${entries.map(row).join("")}
       </div>
     </div>`,
     {

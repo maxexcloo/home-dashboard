@@ -29,8 +29,8 @@ status pill to list them.
   ≤ 1200 ppm) and VOC (≤ 220, ≤ 660 ppb).
 - **Bingo:** Roborock integration sensors and map image. The integration does not
   expose the robot's camera.
-- **Friends:** Find My does not share locations with Home Assistant, so each
-  friend needs a tracker such as the Companion app, iCloud3 or OwnTracks.
+- **Holidays:** the Holiday integration's calendar, found by itself. On a public
+  holiday the date turns red and names it; add `?holiday=Name` to preview one.
 - **Map:** Leaflet and OpenStreetMap, loaded from the internet when opened.
 - **Memories:** favourite photos in Immich. Today's date in earlier years shows
   first, then the nearest date within a week, then any favourite. `serve.py`

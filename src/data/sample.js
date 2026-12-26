@@ -64,6 +64,10 @@ export class SampleUntilConnected {
     return this.src.fetchCalendarEvents(...args);
   }
 
+  fetchHolidays(...args) {
+    return this.src.fetchHolidays(...args);
+  }
+
   fetchTodoItems(...args) {
     return this.src.fetchTodoItems(...args);
   }
