@@ -44,6 +44,7 @@ export async function loadMemories() {
   try {
     // serve.py lists the favourite photos in Immich; the demo has its own.
     const res = await fetch(useMock ? "memories/memories.json" : "/immich/memories");
+    if (!res.ok) throw new Error(res.status);
     memories = pickMemories(await res.json());
   } catch {
     memories = [];
