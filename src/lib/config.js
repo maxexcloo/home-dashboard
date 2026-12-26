@@ -47,8 +47,8 @@ export const C = {
 
   // Clock + weather per city. The first city sets the date shown on the dashboard.
   // lat/lon drive each tile's sunrise-to-sunset colour wash. dateStyle "ko" shows the date
-  // Korean-style (OCT · 21 · 수요일); "ko-full" shows it all in Korean (10월 21일 수요일) under the
-  // city's labelKo (서울); otherwise WED · 21 · OCT. landmark puts a little pixel landmark at the foot of
+  // Korean-style (OCT · 21 · 수요일); "ko-full" shows it all in Korean (10월 21일 수요일);
+  // otherwise WED · 21 · OCT. landmark puts a little pixel landmark at the foot of
   // the weather stub: "bridge" (Harbour Bridge), "opera", "tower" (N Seoul Tower) or "gate" (Gwanghwamun).
   // Add a weather entity per city (e.g. Met.no or OpenWeatherMap integration, one per location).
   // forecastCondition: the entity's condition is the day's forecast, not the weather now (the Bureau of
@@ -66,7 +66,6 @@ export const C = {
     },
     {
       label: "Seoul",
-      labelKo: "서울",
       flag: "🇰🇷",
       tz: "Asia/Seoul",
       lat: 37.57,

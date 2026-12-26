@@ -4,8 +4,8 @@
 // opened): the latest run began when Bingo's status last went from resting (charging, docked…) to cleaning, and
 // ended when it next rested; every room it spent at least 3 minutes in is done (a quick pass doesn't count). After
 // the run, until the next one, the rooms it cleaned keep their tick and the others stay dusty.
-// How far through the room it's in now is estimated from how long it has been there, against a sixth of the
-// run's expected length (Bingo knows six rooms).
+// How far through the room it's in now is estimated from how long it has been there, against an equal
+// share of the run's expected length for each room on the plan.
 
 import { provider } from "../../data/home.js";
 import { C } from "../../lib/config.js";
@@ -82,7 +82,7 @@ function bxRun(s, k, mid) {
   const done = Object.keys(spent).filter((r) => r !== room && spent[r] >= 3 * MIN);
   const entered = visits.filter((v) => v.room === room).at(-1)?.t ?? bxHist.start;
   const total = s.time > 0 && s.progress > 3 ? (s.time * 100) / s.progress : 90; // minutes the whole run should take
-  const at = (t) => Math.max(0, Math.min(0.95, (t - entered) / MIN / (total / 6)));
+  const at = (t) => Math.max(0, Math.min(0.95, (t - entered) / MIN / (total / PLAN_ROOMS.length)));
   const roomP = room ? at(now) : null;
   const queue = PLAN_ROOMS.filter(
     (n) =>
@@ -114,10 +114,7 @@ export function drawBxMap(step = false) {
   const sig = [k, room, mid, w, h, JSON.stringify(run && [run.done, run.queue])].join("|");
   if (el._sig === sig && !(step && run?.roomP != null)) return;
   el._sig = sig;
-  el.innerHTML = drawBingoMap(k === "both" ? "mop" : k, room, !!mid, w, h, {
-    clean: "#fdfaf4",
-    ...(run ?? {}),
-  });
+  el.innerHTML = drawBingoMap(k === "both" ? "mop" : k, room, !!mid, w, h, run ?? {});
 }
 
 setInterval(() => drawBxMap(true), BX_STEP);

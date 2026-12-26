@@ -63,7 +63,7 @@ export function renderVacDetail() {
     <div class="tile fact"><div class="sub">Progress</div><b>${s.progress != null ? Math.round(s.progress) + "%" : "—"}</b><div class="bar"><i style="width:${s.progress ?? 0}%"></i></div></div>
     <div class="tile fact"><div class="sub">Cleaned</div><b>${s.area != null ? s.area.toFixed(1) + " m²" : "—"}</b><span>${s.time != null ? Math.round(s.time) + " min" : ""}</span></div>
     <div class="tile fact"><div class="sub">Mop</div><b>${s.mop == null ? "—" : s.mop === "off" ? "Off" : cap(s.mop)}</b></div>`;
-  $("#vac-ctl").innerHTML = vacButtons(s, true);
+  $("#vac-ctl").innerHTML = vacButtons(s);
 
   const mapEl = $("#vac-map-body");
   const url = provider.imageUrl(C.vacuum.map);
