@@ -41,7 +41,7 @@ export const whenOf = (e) => (e.allDay ? "All Day" : clock24(e.start));
 // The day as blocks running down, 9am to 10pm (wider when something falls outside),
 // the same scale for both so the columns line up.
 export function dayRange() {
-  const all = C.people.flatMap(personEvents);
+  const all = C.people.flatMap((p) => personEvents(p));
   const h = (t) => new Date(t).getHours() + new Date(t).getMinutes() / 60;
   const from = Math.min(9, ...all.map((e) => Math.floor(h(Math.max(e.start, startOfDay())))));
   const to = Math.max(
