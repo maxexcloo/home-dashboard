@@ -9,7 +9,7 @@ import { esc } from "../../lib/dom.js";
 import { round, timeParts, utcOffset, weekday } from "../../lib/format.js";
 import { openModal } from "../../lib/popup.js";
 import { drawSky, isDarkPhase } from "./city-sky.js";
-import { forecasts, windKmh, wx } from "./conditions.js";
+import { forecasts, windKmh, wx, wxView } from "./conditions.js";
 import { pickScene, pxIcon } from "./pixel-weather.js";
 import { skySides } from "./weather.js";
 
@@ -20,12 +20,13 @@ export function openForecastPopup() {
   const heads = cities.map((c, i) => {
     const w = st(c.weather),
       a = w?.attributes ?? {};
-    const [, label] = wx(w?.state);
+    const { state, label } = wxView(c, w),
+      kmh = windKmh(a);
     const { time, ampm } = timeParts(now, c.tz);
     const dark = skySides?.[i] && isDarkPhase(skySides[i].phase);
     return `<div class="wx2-now${i ? " r" : ""}${dark ? " dark" : ""}"><span class="wx2-city">${esc(c.label)} <i>${time} ${ampm}</i></span>
       <b class="wx2-temp">${round(parseFloat(a.temperature))}°</b>
-      <span class="wx2-cond">${esc(label)}${a.humidity != null ? ` · ${round(+a.humidity)}%` : ""}${a.wind_speed != null ? ` · Wind ${round(+a.wind_speed)}` : ""}</span></div>`;
+      <span class="wx2-cond">${esc(state === "sunny" && dark ? label.replace("Sunny", "Clear") : label)}${a.humidity != null ? ` · ${round(+a.humidity)}%` : ""}${kmh != null ? ` · Wind ${round(kmh)} km/h` : ""}</span></div>`;
   });
   // Forecasts differ in length (Met.no's is 6 days), so show the days every city has.
   const count = Math.min(7, ...cities.map((c) => forecasts[c.weather]?.length || 7));
