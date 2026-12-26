@@ -8,7 +8,6 @@ window.DASHBOARD_SETTINGS = {
   "home-suburb": "Central",
   "home-tagline": "Family Dashboard",
   "kiosk-screensaver": "switch.dashboard_tablet_screensaver_active",
-  "memories-favourite": "Dog",
 
   // Weather
   "weather-seoul": "weather.seoul",

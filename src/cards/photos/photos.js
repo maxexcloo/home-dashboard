@@ -1,8 +1,8 @@
 // The photo card ("on this day") and its popup.
 
-import { C } from "../../lib/config.js";
+import { useMock } from "../../data/home.js";
 import { $, buzz, esc } from "../../lib/dom.js";
-import { DAY } from "../../lib/format.js";
+import { DAY, MIN } from "../../lib/format.js";
 import { icon } from "../../lib/icons.js";
 import { enablePaging, openModal, pagerControls, setDots } from "../../lib/popup.js";
 
@@ -22,39 +22,32 @@ function dayOffset(date, now) {
 function pickMemories(list) {
   const now = new Date();
   const todayIso = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
-  const fav = (m) =>
-    (m.tags ?? []).some((t) => t.toLowerCase() === (C.memories.favourite ?? "").toLowerCase());
   const past = list.filter((m) => m.date < todayIso);
-  const byPref = (a, b) => fav(b) - fav(a) || b.date.localeCompare(a.date);
+  const byNewest = (a, b) => b.date.localeCompare(a.date);
 
-  const onDay = past.filter((m) => dayOffset(m.date, now) === 0).sort(byPref);
+  const onDay = past.filter((m) => dayOffset(m.date, now) === 0).sort(byNewest);
   if (onDay.length) return onDay.map((m) => ({ ...m, kind: "On This Day" }));
   const week = past
     .filter((m) => Math.abs(dayOffset(m.date, now)) <= 7)
     .sort(
-      (a, b) => Math.abs(dayOffset(a.date, now)) - Math.abs(dayOffset(b.date, now)) || byPref(a, b),
+      (a, b) =>
+        Math.abs(dayOffset(a.date, now)) - Math.abs(dayOffset(b.date, now)) || byNewest(a, b),
     );
   if (week.length) return week.slice(0, 6).map((m) => ({ ...m, kind: "This Week" }));
-  const favs = past.filter(fav);
-  return (favs.length ? favs : past)
+  return past
     .sort(() => Math.random() - 0.5)
     .slice(0, 6)
-    .map((m) => ({ ...m, kind: favs.length ? `With ${C.memories.favourite}` : "Memory" }));
+    .map((m) => ({ ...m, kind: "Memory" }));
 }
 
 export async function loadMemories() {
-  const cfg = C.memories;
-  if (!cfg?.manifest) return;
   try {
-    const list = await (await fetch(cfg.manifest, { cache: "no-store" })).json();
-    const base = cfg.manifest.replace(/[^/]*$/, "");
-    memories = pickMemories(
-      list
-        .filter((m) => m.file && /^\d{4}-\d{2}-\d{2}/.test(m.date))
-        .map((m) => ({ ...m, url: /^(https?:)?\//.test(m.file) ? m.file : base + m.file })),
-    );
+    // serve.py lists the favourite photos in Immich; the demo has its own.
+    const res = await fetch(useMock ? "memories/memories.json" : "/immich/memories");
+    memories = pickMemories(await res.json());
   } catch {
     memories = [];
+    setTimeout(loadMemories, 5 * MIN);
   }
   memIndex = 0;
   renderMemory();
@@ -72,12 +65,12 @@ const memDate = (m) =>
     year: "numeric",
   });
 const memLayer = (m, extra = "") =>
-  `<div class="mem-photo ${extra}" style="background-image:url('${encodeURI(m.url)}')"></div>`;
+  `<div class="mem-photo ${extra}" style="background-image:url('${encodeURI(m.file)}')"></div>`;
 
 function renderMemory(crossfade = false) {
   const el = $("#memory");
   if (!memories.length) {
-    el.innerHTML = `<div class="mem-empty"><div>${icon("image", 30)}No Memories Yet<br><span class="meta">Add photos to ${esc(C.memories?.manifest ?? "memories/memories.json")}</span></div></div>`;
+    el.innerHTML = `<div class="mem-empty"><div>${icon("image", 30)}No Memories Yet<br><span class="meta">Mark photos as favourites in Immich</span></div></div>`;
     return;
   }
   const m = memories[memIndex];
@@ -112,7 +105,7 @@ export function openMemory() {
     $("#modal-title").textContent = `${m.kind} · ${yearsAgo(m)}`;
     body.querySelector(".mem-view").innerHTML =
       `${memLayer(m, dir > 0 ? "in-next" : dir < 0 ? "in-prev" : "")}<div class="mem-shade"></div>
-      <div class="mem-cap"><b>${esc(m.caption ?? "")}</b><span>${memDate(m)}${m.tags?.length ? " · " + m.tags.map(esc).join(", ") : ""}</span></div>`;
+      <div class="mem-cap"><b>${esc(m.caption ?? "")}</b><span>${memDate(m)}</span></div>`;
     setDots(body, i);
   };
   openModal(

@@ -147,14 +147,9 @@ export const C = {
     },
   ],
 
-  // "On this day" photos. List photos in the manifest as { file, date: "YYYY-MM-DD", caption, tags: [...] }.
-  // Photos from today's date in past years come first, preferring ones tagged with `favourite`;
-  // otherwise the nearest date within a week, then any favourite photo.
-  memories: {
-    manifest: "memories/memories.json",
-    favourite: S["memories-favourite"],
-    rotateSeconds: 30,
-  },
+  // "On this day" photos, from the favourites in Immich: today's date in past years first,
+  // otherwise the nearest date within a week, then any favourite.
+  memories: { rotateSeconds: 30 },
 
   // Each person's reminders come from a Home Assistant to-do list (todo.*).
   // `show` = how many open reminders fit on the strip; the rest open in a full list.
