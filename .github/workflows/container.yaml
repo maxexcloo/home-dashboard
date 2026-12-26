@@ -30,7 +30,7 @@ jobs:
         uses: maxexcloo/dotfiles/.github/actions/mise@main
         with:
           project-tools: true
-          tools: arbitre oxfmt ruff
+          tools: arbitre node oxfmt ruff
       - name: Run Checks
         run: mise run check
 
