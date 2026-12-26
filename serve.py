@@ -4,10 +4,12 @@ so REST calls need no CORS setup, and favourite photos from Immich so its API ke
 
 import json
 import os
+import posixpath
 import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -21,8 +23,14 @@ IMMICH_API_KEY = os.environ.get("IMMICH_API_KEY")
 IMMICH_URL = os.environ.get("IMMICH_URL", "").rstrip("/")
 
 # Private or mounted files, served from beside this script; everything else is in dist/.
-UNBUNDLED = ("/memories/", "/people/", "/settings.js")
+UNBUNDLED = ("/memories/", "/people/")
 VERSION = str(time.time_ns()).encode()
+
+
+def clean_path(path):
+    return posixpath.normpath(
+        urllib.parse.unquote(path.split("#", 1)[0].split("?", 1)[0])
+    )
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -43,7 +51,10 @@ class Handler(SimpleHTTPRequestHandler):
 
     def end_headers(self):
         # Built files have a hash of their contents in their names.
-        built = self.path.startswith("/assets/") and self.status < 400
+        built = (
+            clean_path(getattr(self, "path", "")).startswith("/assets/")
+            and getattr(self, "status", 500) < 400
+        )
         self.send_header(
             "Cache-Control",
             "public, max-age=31536000, immutable" if built else "no-store",
@@ -135,7 +146,9 @@ class Handler(SimpleHTTPRequestHandler):
         super().send_response(code, message)
 
     def translate_path(self, path):
-        self.directory = str(ROOT if path.startswith(UNBUNDLED) else ROOT / "dist")
+        norm = clean_path(path)
+        unbundled = norm == "/settings.js" or norm.startswith(UNBUNDLED)
+        self.directory = str(ROOT if unbundled else ROOT / "dist")
         return super().translate_path(path)
 
 
