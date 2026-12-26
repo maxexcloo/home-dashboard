@@ -182,18 +182,11 @@ export const C = {
     cleanArea: `sensor.${vacuum}_cleaning_area`,
     cleanTime: `sensor.${vacuum}_cleaning_time`,
     map: `image.${vacuum}_map_0`, // Roborock map image entity
-    // The dock's jobs on the card: tanks and dock errors, and how long the parts have left (hours).
+    // The dock's jobs on the card: tanks and dock errors.
     dockError: `sensor.${vacuum}_dock_error`, // water_empty, waste_water_tank_full, no_dustbin, …
     waterShortage: `binary_sensor.${vacuum}_water_shortage`, // Bingo's own small tank (refills from the dock when it next sets out)
     cleanWaterBox: `binary_sensor.${vacuum}_dock_clean_water_box`, // the dock's clean water tank: on = needs refilling
-    dirtyWaterBox: `binary_sensor.${vacuum}_dock_dirty_water_box`,
-    parts: {
-      filter: `sensor.${vacuum}_filter_time_left`,
-      mainBrush: `sensor.${vacuum}_main_brush_time_left`,
-      sideBrush: `sensor.${vacuum}_side_brush_time_left`,
-      sensors: `sensor.${vacuum}_sensor_time_left`,
-      strainer: `sensor.${vacuum}_dock_strainer_time_left`,
-    },
+    dirtyWaterBox: `binary_sensor.${vacuum}_dock_dirty_water_box`, // the dock's dirty water tank: on = needs emptying
     camera: "", // Roborock's camera isn't exposed by the HA integration; set a camera.* here if you get one
     defaultRoom: "Living Room",
     // The house map: each room's box as [x, y, width, height] on the card's 316 × 231 map, and the room its dock is in.
