@@ -89,8 +89,8 @@ class Handler(SimpleHTTPRequestHandler):
                 {
                     "file": f"/immich/photos/{photo['id']}",
                     "date": photo["localDateTime"][:10],
-                    "caption": photo["exifInfo"]["description"]
-                    or photo["exifInfo"]["city"],
+                    "caption": (exif := photo.get("exifInfo") or {}).get("description")
+                    or exif.get("city"),
                 }
                 for photo in found["assets"]["items"]
             ],
