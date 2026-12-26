@@ -57,15 +57,8 @@ let PROG = null,
   DONE = new Set(),
   QUEUE = new Set();
 
-// How Bingo moves through the room it's in, top to bottom as the room goes from start to done (with PROG):
-// "lanes" back and forth lane by lane; "row" straight down the middle, the clean floor filling down behind it;
-// "line" the same with a line across the room at Bingo, like a timeline's now; "rail" down a track by the wall.
-let SWEEP = "lanes";
-
-// How clean and dirty floors look: CLEANF the colour of floor Bingo has cleaned; DIRT how dirty floor is drawn
-// ("dots" fine dust as before, "more" heavier dust, "crumbs" dust with crumbs, hairs and dust bunnies).
-let CLEANF = "#fdfaf4",
-  DIRT = "dots";
+// The colour of floor Bingo has cleaned.
+const CLEANF = "#fdfaf4";
 
 // Following a real run, where Bingo will be a little later ({ to: roomP, secs }): it glides there along its lane and
 // stays, instead of playing a short loop.
@@ -95,7 +88,7 @@ function map45(k, W, H) {
     atDock = ["wash", "recharge", "dirty"].includes(k);
   const roomP = PROG ?? (k === "vac" ? 0.45 : 0.6); // how far through the room it's in
   FX = "";
-  let g = `<defs><pattern id="pl${W}${H}" width="72" height="11" patternUnits="userSpaceOnUse"><path d="M0 .5H72M30 .5v11" stroke="#ebe1d2" stroke-width=".7"/></pattern></defs>`;
+  let g = "";
   seed = 17;
   PLAN_ROOMS.forEach((n) => {
     const [x, y, w, h] = L[n],
@@ -114,28 +107,12 @@ function map45(k, W, H) {
     const now = s === "now";
     g += `<rect x="${x + 0.75}" y="${y + 0.75}" width="${w - 1.5}" height="${h - 1.5}" rx="7" fill="${fill}" stroke="${now ? COL45[k] : s === "wait" ? "#e8a35a" : "#e6ddcf"}" stroke-width="${now ? 1.8 : 1.2}"/>`;
     const dust = (inClean) => {
-      const heavy = DIRT !== "dots",
-        per = heavy ? 95 : 150;
-      for (let d = 0; d < (w * h) / per; d++) {
+      for (let d = 0; d < (w * h) / 150; d++) {
         const dx = x + 5 + rnd() * (w - 10),
           dy = y + 17 + rnd() * (h - 21),
-          r = heavy ? 0.7 + rnd() * 0.9 : 0.55 + rnd() * 0.65;
+          r = 0.55 + rnd() * 0.65;
         if (!inClean(dx, dy))
-          g += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="${r.toFixed(2)}" fill="${heavy ? "#b8a689" : "#c9bba3"}" opacity="${heavy ? ".75" : ".6"}"/>`;
-      }
-      if (DIRT !== "crumbs") return;
-      // Crumbs, a stray hair or two and the odd dust bunny, so dirty floor reads as dirty at a glance.
-      for (let d = 0; d < Math.max(2, (w * h) / 650); d++) {
-        const cx = x + 8 + rnd() * (w - 16),
-          cy = y + 19 + rnd() * (h - 25);
-        if (inClean(cx, cy)) continue;
-        const kind = rnd();
-        if (kind < 0.45)
-          g += `<path d="M${(cx - 1.4).toFixed(1)} ${cy.toFixed(1)}l1.2 -1.3 1.6 .5 -.3 1.5 -1.7 .6z" fill="#a8916b"/>`;
-        else if (kind < 0.75)
-          g += `<path d="M${cx.toFixed(1)} ${cy.toFixed(1)}q2 -2.4 4 -.6t4 -.8" fill="none" stroke="#8f8170" stroke-width=".55" stroke-linecap="round" opacity=".8"/>`;
-        else
-          g += `<g opacity=".8"><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="2.1" fill="#cfc4b4"/><circle cx="${(cx + 1.8).toFixed(1)}" cy="${(cy + 0.6).toFixed(1)}" r="1.6" fill="#c3b7a6"/><circle cx="${(cx - 1.3).toFixed(1)}" cy="${(cy + 0.9).toFixed(1)}" r="1.3" fill="#d8cebf"/></g>`;
+          g += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="${r.toFixed(2)}" fill="#c9bba3" opacity=".6"/>`;
       }
     };
     if (s === "left") dust(() => false);
@@ -157,32 +134,14 @@ function map45(k, W, H) {
       let cy0 = top + lh * li,
         clip = `cl${W}${H}${k}`;
       let inClean = (px, py) => py < cy0 || (py < cy0 + lh && (dir > 0 ? px < bx : px > bx));
-      // Straight down: Bingo's height in the room is how far through it it is; everything above it is clean.
-      const down = PROG != null && SWEEP !== "lanes",
-        yTop = y + 20,
-        yBot = y + h - 9;
-      if (down) {
-        by = yTop + (yBot - yTop) * roomP;
-        bx = SWEEP === "rail" ? x + 12 : x + w / 2;
-        dir = 1;
-        li = 1;
-        cy0 = by;
-        inClean = (px, py) => py < by - 4;
-      }
       g += `<defs><clipPath id="${clip}"><rect x="${x + 1.5}" y="${y + 1.5}" width="${w - 3}" height="${h - 3}" rx="6"/></clipPath>
         <filter id="soft${clip}" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.4"/></filter>
         <linearGradient id="wet${clip}" x1="${dir > 0 ? 0 : 1}" x2="${dir > 0 ? 1 : 0}"><stop offset="0" stop-color="#8cc3e6" stop-opacity="0"/><stop offset="1" stop-color="#8cc3e6" stop-opacity=".4"/></linearGradient></defs><g clip-path="url(#${clip})">`;
       // The clean floor: warm cream boards (rows of planks with staggered joints), shown only where Bingo has
       // been; the edge is soft so it reads as floor, not a box.
       let boards = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${CLEANF}"/>`;
-      g += down
-        ? `<mask id="cm${clip}"><g filter="url(#soft${clip})" fill="#fff"><rect x="${x - 4}" y="${y - 4}" width="${w + 8}" height="${by - y}"/></g></mask><g mask="url(#cm${clip})">${boards}</g>`
-        : `<mask id="cm${clip}"><g filter="url(#soft${clip})" fill="#fff">${li ? `<rect x="${x - 4}" y="${y - 4}" width="${w + 8}" height="${cy0 - y + 4}"/>` : ""}
+      g += `<mask id="cm${clip}"><g filter="url(#soft${clip})" fill="#fff">${li ? `<rect x="${x - 4}" y="${y - 4}" width="${w + 8}" height="${cy0 - y + 4}"/>` : ""}
         <rect x="${dir > 0 ? x - 4 : bx}" y="${cy0 - 0.5}" width="${dir > 0 ? bx - x + 4 : x + w - bx + 4}" height="${lh + 0.5}" rx="${lh / 2}"/></g></mask><g mask="url(#cm${clip})">${boards}</g>`;
-      if (down && SWEEP === "line")
-        g += `<line x1="${x + 5}" x2="${x + w - 5}" y1="${by}" y2="${by}" stroke="${COL45[k]}" stroke-width="1" stroke-dasharray="2 3" stroke-linecap="round" opacity=".55"/>`;
-      if (down && SWEEP === "rail")
-        g += `<line x1="${bx}" x2="${bx}" y1="${yTop}" y2="${yBot}" stroke="#e2d9cb" stroke-width="2.4" stroke-linecap="round"/><line x1="${bx}" x2="${bx}" y1="${yTop}" y2="${by}" stroke="${COL45[k]}" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>`;
       dust(inClean);
       // A few sparkles on the floor it's cleaned.
       const sp = [];
@@ -200,10 +159,7 @@ function map45(k, W, H) {
         sp.push([sx, sy]);
         FX += `<g transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)})"><path d="M0 -3.6Q0 0 3.6 0Q0 0 0 3.6Q0 0 -3.6 0Q0 0 0 -3.6Z" fill="#7fc495"><animate attributeName="opacity" values="1;.25;1" dur="${1.8 + d * 0.4}s" begin="${d * 0.5}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="scale" values="1;.6;1" dur="${1.8 + d * 0.4}s" begin="${d * 0.5}s" repeatCount="indefinite" additive="sum"/></path></g>`;
       }
-      if (k === "mop" && down) {
-        // Mopping straight down: a damp band just above Bingo, drying further up.
-        g += `<rect x="${x}" y="${by - 14}" width="${w}" height="12" fill="#8cc3e6" opacity=".22" filter="url(#soft${clip})"/>`;
-      } else if (k === "mop") {
+      if (k === "mop") {
         // The wet trail on the lane it's on, fading as it dries behind it; the lane before it, just damp.
         const tl = Math.min(dir > 0 ? bx - x : x + w - bx, w * 0.6);
         g += `<rect x="${dir > 0 ? bx - tl : bx}" y="${by - lh / 2 + 1}" width="${tl}" height="${lh - 2}" fill="url(#wet${clip})"/>`;
@@ -212,7 +168,7 @@ function map45(k, W, H) {
       }
       // Where it glides to next: further along this lane, or to the lane's end if it turns before then.
       let bx2 = null;
-      if (GLIDE && !down) {
+      if (GLIDE) {
         const pos2 = GLIDE.to * n;
         bx2 =
           Math.floor(pos2) === li
@@ -224,7 +180,7 @@ function map45(k, W, H) {
               : x0;
       }
       BPOS = [bx, by];
-      LANE45 = { bx, by, dir, lh, x, y, w, h, x0, x1, clip, down, bx2, secs: GLIDE?.secs };
+      LANE45 = { bx, by, dir, lh, x, y, w, h, x0, x1, clip, bx2, secs: GLIDE?.secs };
       g += "</g>";
     }
     const lc = now ? COL45[k] : s === "left" ? "#a39a90" : s === "wait" ? "#c76a10" : "#6b625a";
@@ -298,18 +254,14 @@ function bubble53(w, h, text) {
   return `<div class="bx-bubble${below ? " dn" : ""}" style="left:${left}px;top:${top}px;--tx:${bx - left}px">${text}</div>`;
 }
 
-// Everything Bingo does, per status. v: "x1" Bingo travels its lane, "x2" Bingo stays put and works.
-function actor53(k, v) {
+// Everything Bingo does, per status.
+function actor53(k) {
   const [bx, by] = BPOS,
     col = COL45[k] ?? COL45[MAPK[k]] ?? "#8a6a10";
   const at = (inner, anim = "") =>
     `<g transform="translate(${bx} ${by})">${anim ? `<g>${inner}${anim}</g>` : inner}</g>`;
   if ((k === "vac" || k === "mop") && !LANE45) return at(disc53(col)); // no room to clean in: just Bingo
   if (k === "vac" || k === "mop") {
-    if (LANE45.down) {
-      const side = SWEEP === "rail" ? "0 0;0 -1.2;0 0;0 1.2;0 0" : "0 0;-4 0;0 0;4 0;0 0";
-      return at(disc53(col, k === "vac" ? brush53(1) : ""), T53("translate", side, 1.6));
-    }
     const { dir, lh, x1, x0 } = LANE45,
       reach =
         PROG != null
@@ -332,52 +284,21 @@ function actor53(k, v) {
         `<g transform="translate(${bx} ${by})"><animateTransform attributeName="transform" type="translate" values="${bx} ${by};${bx2.toFixed(1)} ${by}" ${once}/><g>${disc53(col, wake + (k === "vac" ? brush53(dir) : ""))}${T53("translate", "0 0;0 .5;0 0;0 -.5;0 0", 0.8)}</g></g>`
       );
     }
-    if (v === "x1") {
-      // Bingo drives along its lane; the floor behind it turns clean (or wet) as it goes, then the loop starts over.
-      const grow = (fill, op = 1) =>
-        `<rect ${lane} width="0" fill="${fill}" opacity="${op}">${A53("width", `0;${reach};${reach}`, 6, `keyTimes="0;.85;1"`)}${dir < 0 ? A53("x", `${bx};${bx - reach};${bx - reach}`, 6, `keyTimes="0;.85;1"`) : ""}</rect>`;
-      const strip = k === "mop" ? grow("#8cc3e6", 0.4) : grow("#fdfaf4");
-      const move = T53(
-        "translate",
-        `${bx} ${by};${bx + dir * reach} ${by};${bx + dir * reach} ${by}`,
-        6,
-        `keyTimes="0;.85;1" additive="replace"`,
-      );
-      const wake =
-        k === "mop"
-          ? `<rect x="${-dir * 11 - (dir > 0 ? 3 : 0)}" y="-2.6" width="3" height="1.2" rx=".6" fill="#fff" opacity=".9"/>`
-          : "";
-      return strip + `<g>${disc53(col, wake + (k === "vac" ? brush53(dir) : ""))}${move}</g>`;
-    }
-    // In place: brushes spin and dust gets pulled in; or water drips behind and a sheen runs along the wet trail.
-    let fx = "";
-    if (k === "vac")
-      fx =
-        [
-          [16, -4, 0],
-          [22, 3, 0.4],
-          [13, 5, 0.8],
-          [27, -2, 1.2],
-        ]
-          .map(
-            ([ox, oy, b]) =>
-              `<circle cx="${dir * ox}" cy="${oy}" r=".9" fill="#bfb29a">${A53("cx", `${dir * ox};${dir * 6}`, 1.6, `begin="${b}s"`)}${A53("cy", `${oy};0`, 1.6, `begin="${b}s"`)}${A53("opacity", "0;1;0", 1.6, `begin="${b}s"`)}</circle>`,
-          )
-          .join("") + brush53(dir);
-    else
-      fx =
-        `<rect x="${-dir * 40 - (dir > 0 ? 0 : -0)}" y="-3.2" width="6" height="1.2" rx=".6" fill="#fff" opacity="0">${A53("x", `${dir > 0 ? -44 : 38};${dir > 0 ? -12 : 6}`, 1.8)}${A53("opacity", "0;.9;0", 1.8)}</rect>` +
-        [
-          [-12, 2, 0],
-          [-20, -1, 0.6],
-          [-28, 2.5, 1.2],
-        ]
-          .map(
-            ([ox, oy, b]) =>
-              `<ellipse cx="${dir * ox}" cy="${oy}" rx="1.1" ry=".8" fill="#8cc3e6">${A53("opacity", "0;.8;0", 1.8, `begin="${b}s"`)}${A53("rx", ".4;1.4", 1.8, `begin="${b}s"`)}</ellipse>`,
-          )
-          .join("");
-    return at(disc53(col, fx), T53("translate", "0 0;.6 0;0 0;-.6 0;0 0", 0.6));
+    // Bingo drives along its lane; the floor behind it turns clean (or wet) as it goes, then the loop starts over.
+    const grow = (fill, op = 1) =>
+      `<rect ${lane} width="0" fill="${fill}" opacity="${op}">${A53("width", `0;${reach};${reach}`, 6, `keyTimes="0;.85;1"`)}${dir < 0 ? A53("x", `${bx};${bx - reach};${bx - reach}`, 6, `keyTimes="0;.85;1"`) : ""}</rect>`;
+    const strip = k === "mop" ? grow("#8cc3e6", 0.4) : grow(CLEANF);
+    const move = T53(
+      "translate",
+      `${bx} ${by};${bx + dir * reach} ${by};${bx + dir * reach} ${by}`,
+      6,
+      `keyTimes="0;.85;1" additive="replace"`,
+    );
+    const wake =
+      k === "mop"
+        ? `<rect x="${-dir * 11 - (dir > 0 ? 3 : 0)}" y="-2.6" width="3" height="1.2" rx=".6" fill="#fff" opacity=".9"/>`
+        : "";
+    return strip + `<g>${disc53(col, wake + (k === "vac" ? brush53(dir) : ""))}${move}</g>`;
   }
   if (k === "stuck") {
     const puffs = [
@@ -502,20 +423,9 @@ export function drawBingoMap(
   midRun,
   w,
   h,
-  {
-    roomP = null,
-    done = [],
-    queue = [],
-    sweep = "lanes",
-    clean = "#fdfaf4",
-    dirt = "dots",
-    glide = null,
-  } = {},
+  { roomP = null, done = [], queue = [], glide = null } = {},
 ) {
   PROG = roomP;
-  SWEEP = sweep;
-  CLEANF = clean;
-  DIRT = dirt;
   GLIDE = roomP != null ? glide : null;
   DONE = new Set(done.map((n) => n.toLowerCase()));
   QUEUE = new Set(queue.map((n) => n.toLowerCase()));
@@ -527,8 +437,7 @@ export function drawBingoMap(
       : room;
   MID = midRun;
   LANE45 = null;
-  const base = map45(MAPK[k], w, h),
-    v = "x1";
+  const base = map45(MAPK[k], w, h);
   // The heading-home trail stays; Bingo, the dock and everything moving are drawn on top.
   const { dx, dy, dh, hx } = DOCK45,
     home =
@@ -545,7 +454,7 @@ export function drawBingoMap(
         : "";
   // Two layers: the plan, which never moves, and on top of it everything that does (Bingo, the dock, sparkles,
   // trails…). Animating only the top layer means each frame redraws a few shapes, not the whole house.
-  const extra = home + actor53(k, v),
+  const extra = home + actor53(k),
     say = SAY53[k] ? bubble53(w, h, SAY53[k]) : "";
   return `${base}<svg class="bx-move" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${FX}${extra}</svg>${say}`;
 }

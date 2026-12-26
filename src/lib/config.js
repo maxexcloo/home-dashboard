@@ -47,8 +47,8 @@ export const C = {
 
   // Clock + weather per city. The first city sets the date shown on the dashboard.
   // lat/lon drive each tile's sunrise-to-sunset colour wash. dateStyle "ko" shows the date
-  // Korean-style (OCT · 21 · 수요일); "ko-full" shows it all in Korean (10월 21일 수요일) under the
-  // city's labelKo (서울); otherwise WED · 21 · OCT. landmark puts a little pixel landmark at the foot of
+  // Korean-style (OCT · 21 · 수요일); "ko-full" shows it all in Korean (10월 21일 수요일);
+  // otherwise WED · 21 · OCT. landmark puts a little pixel landmark at the foot of
   // the weather stub: "bridge" (Harbour Bridge), "opera", "tower" (N Seoul Tower) or "gate" (Gwanghwamun).
   // Add a weather entity per city (e.g. Met.no or OpenWeatherMap integration, one per location).
   // forecastCondition: the entity's condition is the day's forecast, not the weather now (the Bureau of
@@ -66,7 +66,6 @@ export const C = {
     },
     {
       label: "Seoul",
-      labelKo: "서울",
       flag: "🇰🇷",
       tz: "Asia/Seoul",
       lat: 37.57,
@@ -182,18 +181,11 @@ export const C = {
     cleanArea: `sensor.${vacuum}_cleaning_area`,
     cleanTime: `sensor.${vacuum}_cleaning_time`,
     map: `image.${vacuum}_map_0`, // Roborock map image entity
-    // The dock's jobs on the card: tanks and dock errors, and how long the parts have left (hours).
+    // The dock's jobs on the card: tanks and dock errors.
     dockError: `sensor.${vacuum}_dock_error`, // water_empty, waste_water_tank_full, no_dustbin, …
     waterShortage: `binary_sensor.${vacuum}_water_shortage`, // Bingo's own small tank (refills from the dock when it next sets out)
     cleanWaterBox: `binary_sensor.${vacuum}_dock_clean_water_box`, // the dock's clean water tank: on = needs refilling
-    dirtyWaterBox: `binary_sensor.${vacuum}_dock_dirty_water_box`,
-    parts: {
-      filter: `sensor.${vacuum}_filter_time_left`,
-      mainBrush: `sensor.${vacuum}_main_brush_time_left`,
-      sideBrush: `sensor.${vacuum}_side_brush_time_left`,
-      sensors: `sensor.${vacuum}_sensor_time_left`,
-      strainer: `sensor.${vacuum}_dock_strainer_time_left`,
-    },
+    dirtyWaterBox: `binary_sensor.${vacuum}_dock_dirty_water_box`, // the dock's dirty water tank: on = needs emptying
     camera: "", // Roborock's camera isn't exposed by the HA integration; set a camera.* here if you get one
     defaultRoom: "Living Room",
     // The house map: each room's box as [x, y, width, height] on the card's 316 × 231 map, and the room its dock is in.

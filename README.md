@@ -54,8 +54,9 @@ behind a private address. The dashboard reloads itself when the container
 restarts.
 
 [Kubelab](https://github.com/maxexcloo/kubelab/tree/main/apps/base/home-dashboard)
-runs mine, with each setting a field of the same name in 1Password and the Immich
-key in `immich-api-key`.
+runs mine, with each setting a field of the same name in 1Password, except the
+Home Assistant token in `provider-home-assistant-access-token`; the Immich key is
+in `provider-immich-api-key`.
 
 ## Development
 

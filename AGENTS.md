@@ -9,8 +9,10 @@ A Home Assistant wall dashboard. Home Assistant itself is managed elsewhere.
 - Do not change how the dashboard looks unless asked.
 - This repository is public: keep names, places, entity IDs, addresses and photos
   in the ignored files copied from `example/`, and update `example/` with them.
-- Each setting in `settings.js` is a 1Password field of the same name in Kubelab;
-  add, rename or remove it in `example/`, Kubelab and 1Password together.
+- Each setting in `settings.js` is a 1Password field of the same name in Kubelab,
+  except `home-assistant-access-token` (`provider-home-assistant-access-token`);
+  the Immich key is `provider-immich-api-key`. Add, rename or
+  remove a setting in `example/`, Kubelab and 1Password together.
 - Keep it a static page with no build step or package manager.
 - Run `./check.py --fix` after adding, moving or renaming a file in `src/`.
 - Write looping animations as plain CSS; `src/lib/ticker.js` steps them together

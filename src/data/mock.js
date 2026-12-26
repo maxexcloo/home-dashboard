@@ -143,13 +143,6 @@ export class MockProvider {
     this._set(v.dockError, "water_empty");
     this._set(v.waterShortage, "on");
     this._set(v.dirtyWaterBox, "off");
-    Object.entries({
-      filter: 129,
-      mainBrush: 270,
-      sideBrush: -73,
-      sensors: -139,
-      strainer: 40,
-    }).forEach(([k, h]) => this._set(v.parts?.[k], h, { unit_of_measurement: "h" }));
 
     // Departures rounded to 5 minutes around now; the first ferry has already left.
     const round5 = (d) => new Date(Math.round(d / (5 * MIN)) * 5 * MIN);

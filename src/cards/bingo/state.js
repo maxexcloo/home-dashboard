@@ -73,7 +73,7 @@ export function settlePending(s) {
     vacPending = null;
 }
 
-export function vacButtons(s, withLocate = false) {
+export function vacButtons(s) {
   const busy = (svc) => (vacPending?.svc === svc ? "pending" : "");
   const toggle =
     s.group === "clean"
@@ -82,7 +82,7 @@ export function vacButtons(s, withLocate = false) {
   const atDock = s.group === "rest" || s.group === "dock" || s.group === "return";
   return `${toggle}
     <button class="tile vac-btn ${busy("return_to_base")}" data-svc="return_to_base" ${atDock ? "disabled" : ""}>${icon("home", 17)}Dock</button>
-    ${withLocate ? `<button class="tile vac-btn" data-svc="locate">${icon("bell", 17)}Find</button>` : `<button class="tile vac-btn" data-act="details">${icon("map", 17)}Map</button>`}`;
+    <button class="tile vac-btn" data-svc="locate">${icon("bell", 17)}Find</button>`;
 }
 
 const VAC_TOAST = {

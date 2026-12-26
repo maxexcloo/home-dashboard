@@ -58,7 +58,10 @@ function bxState(s) {
     err === "water_empty" ||
     st(v.cleanWaterBox)?.state === "on" ||
     (out && st(v.waterShortage)?.state === "on");
-  const dirty = err === "waste_water_tank_full" || err === "cleaning_tank_full_or_blocked";
+  const dirty =
+    err === "waste_water_tank_full" ||
+    err === "cleaning_tank_full_or_blocked" ||
+    st(v.dirtyWaterBox)?.state === "on";
   let k;
   if (s.group === "error") k = "stuck";
   else if (s.group === "return") k = "home";
