@@ -61,7 +61,8 @@ jobs:
           trap 'docker logs smoke; docker rm --force smoke' EXIT
           for _ in {1..30}; do
             if curl -fsS http://127.0.0.1:8080/version > /dev/null; then
-              for path in / /settings.js /memories/memories.json /src/app.js; do
+              script=$(curl -fsS http://127.0.0.1:8080/ | grep -o '/assets/[^"]*\.js')
+              for path in /settings.js /memories/memories.json "$script"; do
                 curl -fsS -o /dev/null "http://127.0.0.1:8080$path"
               done
               exit 0
