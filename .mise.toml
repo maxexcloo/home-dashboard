@@ -2,17 +2,25 @@
 oxlint = "latest"
 
 # Development
+[tasks.build]
+depends = ["dependencies"]
+description = "Build The Dashboard Into dist/"
+run = "npm run build"
+
 [tasks.check]
-depends = ["check:base", "check:javascript", "check:python"]
+depends = ["build", "check:base", "check:javascript", "check:python"]
 
 [tasks."check:javascript"]
-description = "Lint JavaScript & Check Module Preloads"
-run = '''
-set -eu
-oxlint --deny-warnings
-./check.py
-'''
+description = "Lint JavaScript"
+run = "oxlint --deny-warnings"
+
+[tasks.dependencies]
+description = "Install Node Packages"
+outputs = ["node_modules/.package-lock.json"]
+run = "npm ci"
+sources = ["package-lock.json"]
 
 [tasks.serve]
+depends = ["build"]
 description = "Serve The Dashboard On Port 8080"
 run = "./serve.py"

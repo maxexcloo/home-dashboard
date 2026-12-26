@@ -13,8 +13,9 @@ A Home Assistant wall dashboard. Home Assistant itself is managed elsewhere.
   except `home-assistant-access-token` (`provider-home-assistant-access-token`);
   the Immich key is `provider-immich-api-key`. Add, rename or
   remove a setting in `example/`, Kubelab and 1Password together.
-- Keep it a static page with no build step or package manager.
-- Run `./check.py --fix` after adding, moving or renaming a file in `src/`.
+- Keep it a static page, with Vite its only package and no Vite configuration.
+- `settings.js`, `people/` and `memories/` are mounted or copied beside `serve.py`
+  at runtime; never import them into the bundle.
 - Write looping animations as plain CSS; `src/lib/ticker.js` steps them together
   ten times a second. Draw pixel art through `src/lib/pixels.js` and avoid
   `backdrop-filter`, as the tablet cannot keep up otherwise.

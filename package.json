@@ -1,0 +1,11 @@
+{
+  "name": "home-dashboard",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "vite": "8.4.6"
+  }
+}

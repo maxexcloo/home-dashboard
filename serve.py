@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Serves the dashboard uncached, passing /ha/api/... GET requests on to Home Assistant so REST calls need no CORS setup,
-and favourite photos from Immich so its API key stays out of the browser."""
+"""Serves the dashboard built into dist/ with its private files, passing /ha/api/... GET requests on to Home Assistant
+so REST calls need no CORS setup, and favourite photos from Immich so its API key stays out of the browser."""
 
 import json
 import os
@@ -20,12 +20,13 @@ HA_URL = re.search(
 IMMICH_API_KEY = os.environ.get("IMMICH_API_KEY")
 IMMICH_URL = os.environ.get("IMMICH_URL", "").rstrip("/")
 
+# Private or mounted files, served from beside this script; everything else is in dist/.
+UNBUNDLED = ("/memories/", "/people/", "/settings.js")
 VERSION = str(time.time_ns()).encode()
 
 
 class Handler(SimpleHTTPRequestHandler):
-    def __init__(self, *args):
-        super().__init__(*args, directory=ROOT)
+    favourites = (0, b"")  # Immich's favourite photos, and when to ask again
 
     def do_GET(self):
         if self.path.startswith("/ha/api/"):
@@ -41,7 +42,12 @@ class Handler(SimpleHTTPRequestHandler):
             super().do_GET()
 
     def end_headers(self):
-        self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
+        # Built files have a hash of their contents in their names.
+        built = self.path.startswith("/assets/") and self.status < 400
+        self.send_header(
+            "Cache-Control",
+            "public, max-age=31536000, immutable" if built else "no-store",
+        )
         super().end_headers()
 
     def fetch(self, name, request):
@@ -69,7 +75,11 @@ class Handler(SimpleHTTPRequestHandler):
         return self.fetch("Immich", request)
 
     def memories(self):
-        """Every favourite photo as {file, date, caption}."""
+        """Every favourite photo as {file, date, caption}, asking Immich at most every five minutes."""
+        expires, body = Handler.favourites
+        if time.monotonic() < expires:
+            self.reply(200, "application/json", body)
+            return
         search = {
             "filter": {
                 "isFavorite": {"eq": True},
@@ -101,7 +111,9 @@ class Handler(SimpleHTTPRequestHandler):
             if not (cursor := found["nextCursor"]):
                 break
             search["cursor"] = cursor
-        self.reply(200, "application/json", json.dumps(photos).encode())
+        body = json.dumps(photos).encode()
+        Handler.favourites = (time.monotonic() + 300, body)
+        self.reply(200, "application/json", body)
 
     def proxy(self):
         request = urllib.request.Request(HA_URL + self.path.removeprefix("/ha"))
@@ -117,6 +129,14 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+    def send_response(self, code, message=None):
+        self.status = code
+        super().send_response(code, message)
+
+    def translate_path(self, path):
+        self.directory = str(ROOT if path.startswith(UNBUNDLED) else ROOT / "dist")
+        return super().translate_path(path)
 
 
 port = int(sys.argv[1]) if len(sys.argv) > 1 else 8080

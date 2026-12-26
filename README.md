@@ -2,7 +2,7 @@
 
 Home Assistant wall dashboard for a 2944 × 1840 Android tablet: weather, people,
 transport, Bingo (the vacuum), air quality, photos and cameras. It is a static
-page with no build step, drawn on a fixed 1472 × 920 canvas and scaled to fit.
+page built with Vite, drawn on a fixed 1472 × 920 canvas and scaled to fit.
 
 ## Setup
 

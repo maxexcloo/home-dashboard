@@ -31,62 +31,8 @@
     <link rel="stylesheet" href="src/cards/air/air.css" />
     <link rel="stylesheet" href="src/cards/photos/photos.css" />
     <link rel="stylesheet" href="src/cards/cameras/cameras.css" />
-    <!-- Every module at once, so the browser doesn't discover them one import at a time (./check.py --fix updates this list) -->
-    <link rel="modulepreload" href="src/cards/air/air-chart.js" />
-    <link rel="modulepreload" href="src/cards/air/air-popup.js" />
-    <link rel="modulepreload" href="src/cards/air/air.js" />
-    <link rel="modulepreload" href="src/cards/bingo/bingo-popup.js" />
-    <link rel="modulepreload" href="src/cards/bingo/bingo.js" />
-    <link rel="modulepreload" href="src/cards/bingo/map.js" />
-    <link rel="modulepreload" href="src/cards/bingo/run.js" />
-    <link rel="modulepreload" href="src/cards/bingo/state.js" />
-    <link rel="modulepreload" href="src/cards/cameras/camera-popup.js" />
-    <link rel="modulepreload" href="src/cards/cameras/cameras.js" />
-    <link rel="modulepreload" href="src/cards/cameras/stream.js" />
-    <link rel="modulepreload" href="src/cards/people/day.js" />
-    <link rel="modulepreload" href="src/cards/people/holidays.js" />
-    <link rel="modulepreload" href="src/cards/people/icons.js" />
-    <link rel="modulepreload" href="src/cards/people/map-popup.js" />
-    <link rel="modulepreload" href="src/cards/people/people.js" />
-    <link rel="modulepreload" href="src/cards/people/person-popup.js" />
-    <link rel="modulepreload" href="src/cards/people/ping.js" />
-    <link rel="modulepreload" href="src/cards/people/plans.js" />
-    <link rel="modulepreload" href="src/cards/people/reminders.js" />
-    <link rel="modulepreload" href="src/cards/people/whereabouts.js" />
-    <link rel="modulepreload" href="src/cards/photos/photos.js" />
-    <link rel="modulepreload" href="src/cards/transport/departures-popup.js" />
-    <link rel="modulepreload" href="src/cards/transport/departures.js" />
-    <link rel="modulepreload" href="src/cards/transport/scene.js" />
-    <link rel="modulepreload" href="src/cards/transport/transport.js" />
-    <link rel="modulepreload" href="src/cards/transport/vehicles.js" />
-    <link rel="modulepreload" href="src/cards/weather/city-art.js" />
-    <link rel="modulepreload" href="src/cards/weather/city-sky.js" />
-    <link rel="modulepreload" href="src/cards/weather/conditions.js" />
-    <link rel="modulepreload" href="src/cards/weather/flip-clock.js" />
-    <link rel="modulepreload" href="src/cards/weather/forecast-popup.js" />
-    <link rel="modulepreload" href="src/cards/weather/pixel-weather.js" />
-    <link rel="modulepreload" href="src/cards/weather/weather.js" />
-    <link rel="modulepreload" href="src/data/ha.js" />
-    <link rel="modulepreload" href="src/data/home.js" />
-    <link rel="modulepreload" href="src/data/mock.js" />
-    <link rel="modulepreload" href="src/data/sample.js" />
-    <link rel="modulepreload" href="src/header/status.js" />
-    <link rel="modulepreload" href="src/header/theme.js" />
-    <link rel="modulepreload" href="src/kiosk/resting.js" />
-    <link rel="modulepreload" href="src/kiosk/stage.js" />
-    <link rel="modulepreload" href="src/kiosk/update.js" />
-    <link rel="modulepreload" href="src/lib/config.js" />
-    <link rel="modulepreload" href="src/lib/daylight.js" />
-    <link rel="modulepreload" href="src/lib/dom.js" />
-    <link rel="modulepreload" href="src/lib/format.js" />
-    <link rel="modulepreload" href="src/lib/icons.js" />
-    <link rel="modulepreload" href="src/lib/pixels.js" />
-    <link rel="modulepreload" href="src/lib/popup.js" />
-    <link rel="modulepreload" href="src/lib/redraw.js" />
-    <link rel="modulepreload" href="src/lib/series.js" />
-    <link rel="modulepreload" href="src/lib/ticker.js" />
-    <link rel="modulepreload" href="src/lib/toast.js" />
-    <script src="settings.js"></script>
+    <!-- Mounted at runtime, so kept out of the bundle -->
+    <script vite-ignore src="settings.js"></script>
     <script type="module" src="src/app.js"></script>
   </head>
   <body>
