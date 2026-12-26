@@ -16,7 +16,8 @@ cp -Rn example/. .
   (Profile → Security) for a non-admin Home Assistant user. Without a token the
   dashboard shows demo data. Anyone who can load the page can read this file, so
   keep the dashboard off the internet.
-- `memories/`, `people/`: your photos.
+- `memories/`: the demo's photos.
+- `people/`: your profile photos.
 
 Everything else, such as colours, cities and timings, is in
 [`src/lib/config.js`](src/lib/config.js). Missing entities show "—"; tap the
@@ -31,9 +32,11 @@ status pill to list them.
 - **Friends:** Find My does not share locations with Home Assistant, so each
   friend needs a tracker such as the Companion app, iCloud3 or OwnTracks.
 - **Map:** Leaflet and OpenStreetMap, loaded from the internet when opened.
-- **Memories:** add photos to `memories/` and `memories.json`. Today's date in
-  earlier years shows first, then the nearest date within a week, then any photo
-  tagged with `memories-favourite`.
+- **Memories:** favourite photos in Immich. Today's date in earlier years shows
+  first, then the nearest date within a week, then any favourite. `serve.py`
+  needs `IMMICH_URL` and `IMMICH_API_KEY` in its environment, never in
+  `settings.js`; the key needs only the `asset.read` and `asset.view`
+  permissions.
 - **People:** the iPhone Companion app provides location, battery and the
   `notify.mobile_app_*` service used by Ping. Calendars with a `person` show on
   that person's page.
@@ -45,12 +48,14 @@ status pill to list them.
 ## Deployment
 
 Pushes to `main` publish `ghcr.io/maxexcloo/home-dashboard`, tagged `latest` and
-`<date>-<workflow-run-number>`. Mount `settings.js` into `/app`, plus `memories/`
-and `people/` for your own photos, and serve port 8080 behind a private address.
-The dashboard reloads itself when the container restarts.
+`<date>-<workflow-run-number>`. Mount `settings.js` into `/app`, plus `people/`
+for your own photos, set `IMMICH_URL` and `IMMICH_API_KEY`, and serve port 8080
+behind a private address. The dashboard reloads itself when the container
+restarts.
 
 [Kubelab](https://github.com/maxexcloo/kubelab/tree/main/apps/base/home-dashboard)
-runs mine, with each setting a field of the same name in 1Password.
+runs mine, with each setting a field of the same name in 1Password and the Immich
+key in `immich-api-key`.
 
 ## Development
 
@@ -59,7 +64,7 @@ before running local Mise tasks:
 
 ```sh
 mise run check
-mise run serve   # http://localhost:8080, proxying REST calls to Home Assistant
+mise run serve   # http://localhost:8080, proxying Home Assistant and Immich
 ```
 
 Add `?mock=1` or `?mock=0` to force demo or live data, `?theme=dark` or

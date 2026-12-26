@@ -1,21 +1,22 @@
 [
   {
-    "file": "dog-beach.svg",
+    "file": "memories/dog-beach.svg",
     "date": "2025-10-21",
-    "caption": "First swim at the beach",
-    "tags": ["Dog"]
+    "caption": "First swim at the beach"
   },
   {
-    "file": "harbour-sunset.svg",
+    "file": "memories/harbour-sunset.svg",
     "date": "2024-10-21",
-    "caption": "Sunset from the ferry",
-    "tags": []
+    "caption": "Sunset from the ferry"
   },
   {
-    "file": "dog-park.svg",
+    "file": "memories/dog-park.svg",
     "date": "2023-10-21",
-    "caption": "Playing in the park",
-    "tags": ["Dog"]
+    "caption": "Playing in the park"
   },
-  { "file": "dog-sofa.svg", "date": "2025-06-14", "caption": "Sofa naps", "tags": ["Dog"] }
+  {
+    "file": "memories/dog-sofa.svg",
+    "date": "2025-06-14",
+    "caption": "Sofa naps"
+  }
 ]
