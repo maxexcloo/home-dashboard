@@ -92,12 +92,6 @@ export const C = {
     ],
   },
 
-  // Friends need a Home Assistant tracker with latitude/longitude — Find My itself doesn't
-  // share friends' locations with HA. Options: the friend's own HA Companion app, iCloud3
-  // (Family Sharing members), or OwnTracks. `location` (a geocoded sensor) is optional.
-  // e.g. { name: "Jess", color: "teal", entity: "device_tracker.jess_iphone", location: "sensor.jess_iphone_geocoded_location" }
-  friends: [],
-
   // Each calendar's events get that calendar's tag + colour.
   // Set `person` (a name, or a list for shared calendars) to show that calendar's
   // current/next event on the person's tile.
@@ -121,8 +115,6 @@ export const C = {
       person: [S["person-1-name"], S["person-2-name"]],
     },
   ],
-  // On a NSW public holiday "Today" turns red and names it (worked out on the dashboard; false to turn off).
-  holidays: "nsw",
 
   // Any sensor can be left out. Ratings use PM2.5 (µg/m³), CO₂ (ppm) and VOC (ppb).
   airQuality: [
@@ -151,8 +143,6 @@ export const C = {
   // `show` = how many open reminders fit on the strip; the rest open in a full list.
   // Fed from Apple Reminders by an iPhone Shortcut + the automation in ha/apple-reminders-sync.yaml.
   reminders: { title: "Reminders", show: 2 },
-  // The handwriting on the people card to start with; tap "Today" on the card to try others.
-  handwriting: "Sedgwick Ave",
 
   // The wall tablet (Kiosk Satellite app). While its screensaver is on, the dashboard rests: animations, Bingo's
   // map updates and camera refreshes pause until it wakes. Only on the tablet itself.

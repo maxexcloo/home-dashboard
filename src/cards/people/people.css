@@ -1,10 +1,9 @@
 /* The people card (a spiral notebook) and its popups. */
 
 /* People: a spiral pad, a journal page each, with their tab on top: the profile, today's schedule
-   handwritten into ruled rows, and their reminders. The handwriting is --hand, picked from the Today heading. */
+   handwritten into ruled rows, and their reminders. */
 .a-people {
   --hand: "Sedgwick Ave", cursive;
-  --hs: 1;
 }
 .card.a-people {
   padding-top: 2px;
@@ -301,8 +300,7 @@
     conic-gradient(from 135deg at right, transparent 90deg, #000 0) right / 3px 5px repeat-y,
     linear-gradient(#000 0 0) left / calc(100% - 3px) 100% no-repeat;
 }
-.sec2[data-hands] {
-  cursor: pointer;
+.sec2.today {
   padding-top: 4px;
 }
 
@@ -328,7 +326,7 @@
   white-space: nowrap;
   padding: 4px 0;
   margin: -4px 0;
-  font: 400 calc(14px * var(--hs))/1.25 var(--hand);
+  font: 400 11.9px/1.25 var(--hand);
   color: #3b352f;
 }
 .sec2 .allday .heart {
@@ -392,7 +390,7 @@
   gap: 6px;
   white-space: nowrap;
   z-index: 1;
-  font: 400 calc(14px * var(--hs))/1 var(--hand);
+  font: 400 11.9px/1 var(--hand);
   color: #3b352f;
 }
 
@@ -485,7 +483,7 @@
   inset: 0 0 0 38px;
   display: grid;
   place-items: center;
-  font: 400 calc(14px * var(--hs))/1.25 var(--hand);
+  font: 400 11.9px/1.25 var(--hand);
   color: #b3aa9f;
 }
 
@@ -525,7 +523,7 @@
   white-space: nowrap;
   padding: 4px 0;
   margin: -4px 0;
-  font: 400 calc(14px * var(--hs))/1.25 var(--hand);
+  font: 400 11.9px/1.25 var(--hand);
   color: #3b352f;
 }
 .tmr-n.quiet {
@@ -624,7 +622,7 @@
   overflow-wrap: anywhere;
   padding: 4px 0;
   margin: -4px 0;
-  font: 400 calc(15px * var(--hs))/1.25 var(--hand);
+  font: 400 12.75px/1.25 var(--hand);
   color: #3b352f;
 }
 .sn-l .quiet {
@@ -670,7 +668,7 @@
   line-height: 1.25;
 }
 .todo .hand {
-  font: 400 calc(14px * var(--hs))/1.25 var(--hand);
+  font: 400 11.9px/1.25 var(--hand);
 }
 .todo .rem-check {
   width: 11px;
@@ -716,51 +714,6 @@
 .todo-empty.hand {
   text-transform: none;
   color: #b3aa9f;
-}
-
-/* The handwriting picker. */
-.hand-list {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-.hand-opt {
-  display: grid;
-  gap: 6px;
-  padding: 12px 14px;
-  text-align: left;
-  font-size: 20px;
-  color: #3b352f;
-  cursor: pointer;
-}
-.hand-opt small {
-  font:
-    500 11px/1 -apple-system,
-    "Segoe UI",
-    sans-serif;
-  color: var(--text-3);
-}
-.hand-opt.on {
-  box-shadow: 0 0 0 2px #2f2a25;
-}
-.friends {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 14px;
-  flex: none;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.friends::-webkit-scrollbar {
-  display: none;
-}
-.friends .label {
-  font-size: 10px;
-  flex: none;
-}
-.friends:empty {
-  display: none;
 }
 
 /* Reminders in the full list sheet. */

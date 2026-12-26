@@ -2,6 +2,7 @@
 // Provider interface (shared with MockProvider):
 //   connect(), on("state"|"status", cb), getState(id), callService(domain, service, data),
 //   fetchHistory(id, start) -> [{t, v}], fetchStateHistory(ids, start) -> { id: [{t, s}] }, fetchCalendarEvents(ids, start, end) -> [{summary, start, end, calendar}],
+//   fetchHolidays(start, end) -> the same,
 //   cameraUrl(id) -> string|null, status
 
 const toIso = (sec) => (sec == null ? null : new Date(sec * 1000).toISOString());
@@ -135,6 +136,15 @@ export class HAClient {
       }),
     );
     return lists.flat();
+  }
+
+  // Public holidays, as calendar events, from the calendar of Home Assistant's Holiday integration.
+  async fetchHolidays(start, end) {
+    if (!this.holidayCalendar) {
+      const { entities } = await this.send({ type: "config/entity_registry/list_for_display" });
+      this.holidayCalendar = entities.find((e) => e.pl === "holiday")?.ei;
+    }
+    return this.holidayCalendar ? this.fetchCalendarEvents([this.holidayCalendar], start, end) : [];
   }
 
   // Items of a to-do list: [{uid, summary, status: "needs_action" | "completed", due?, description?}]

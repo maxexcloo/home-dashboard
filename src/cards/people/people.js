@@ -8,7 +8,7 @@ import { $, esc, setHTML } from "../../lib/dom.js";
 import { ago, MIN } from "../../lib/format.js";
 import { icon } from "../../lib/icons.js";
 import { allDayLine, personDay, tomorrowLine } from "./day.js";
-import { holidayOn } from "./holidays.js";
+import { holidayToday } from "./holidays.js";
 import { LINE_ICON } from "./icons.js";
 import { pingedAt } from "./ping.js";
 import { dayDone, dayRange } from "./plans.js";
@@ -22,7 +22,7 @@ const segBattery = (pct) =>
 export function renderPeople() {
   const range = dayRange();
   // On a public holiday the date goes red, like a holiday on a printed calendar, and names it.
-  const holiday = C.holidays ? holidayOn(new Date()) : null;
+  const holiday = holidayToday();
   const date = `Today · ${new Date().toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" }).replace(",", "")}${holiday ? ` · ${esc(holiday)}` : ""}`;
   setHTML(
     $("#people"),
@@ -38,7 +38,7 @@ export function renderPeople() {
           <div class="p-loc"><b>${esc(where)}</b>
             <small><span>${ago(seenOf(p))}</span><span>·</span>${bat != null ? `${segBattery(bat)}<span>${Math.round(bat)}%</span>` : "<span>—</span>"}</small></div>
           ${p.notify ? `<button class="jping${pinged ? " sent" : ""}" data-ping="${i}">${icon(pinged ? "check" : "bell", 12)}<span>${pinged ? "Sent" : "Ping"}</span></button>` : ""}</div>
-        <div class="sec2${holiday ? " holiday" : ""}" data-hands><span>${LINE_ICON.today}${date}</span>${allDayLine(p)}</div>
+        <div class="sec2 today${holiday ? " holiday" : ""}"><span>${LINE_ICON.today}${date}</span>${allDayLine(p)}</div>
         ${personDay(p, range)}
         ${dayDone(p) ? "" : tomorrowLine(p)}
         ${pageReminders(p)}
