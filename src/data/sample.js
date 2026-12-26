@@ -12,6 +12,7 @@ export class SampleUntilConnected {
     live.on("status", (s) => {
       if (s === "connected" && this.usingSample) {
         this.usingSample = false;
+        this.sample.stop();
         this._emit("state", null);
       }
       this._emit("status", this.status);

@@ -23,10 +23,16 @@ export class MockProvider {
   }
 
   connect() {
+    clearInterval(this.timer);
     this._seed();
     this.listeners.status.forEach((cb) => cb(this.status));
     this._emit();
-    setInterval(() => this._tick(), 3000);
+    this.timer = setInterval(() => this._tick(), 3000);
+  }
+
+  stop() {
+    clearInterval(this.timer);
+    this.timer = null;
   }
 
   reconnect() {}

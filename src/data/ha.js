@@ -58,6 +58,7 @@ export class HAClient {
   }
 
   send(msg) {
+    if (this.ws?.readyState !== WebSocket.OPEN) return Promise.reject(new Error("disconnected"));
     const id = this.nextId++;
     return new Promise((resolve, reject) => {
       this.pending.set(id, { resolve, reject });
