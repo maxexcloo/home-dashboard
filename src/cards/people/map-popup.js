@@ -60,7 +60,6 @@ export function openMap(focus) {
   const homeZone = st(C.home?.zone)?.attributes;
   const homeCoords = homeZone?.latitude != null ? [+homeZone.latitude, +homeZone.longitude] : null;
   let map = null;
-  const markers = {};
 
   const row = (
     e,
@@ -126,7 +125,7 @@ export function openMap(focus) {
             }
             for (const e of entries) {
               if (!e.coords) continue;
-              markers[e.key] = L.marker(e.coords, {
+              L.marker(e.coords, {
                 icon: pin(e.name, `c-${e.color}`, avatar(e.src)),
               })
                 .addTo(map)

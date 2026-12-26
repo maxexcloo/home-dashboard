@@ -8,43 +8,19 @@ import { airAxis, airChart } from "./air-chart.js";
 
 const level = (v, good, ok) => (v == null ? null : v <= good ? 0 : v <= ok ? 1 : 2);
 
-const AIR_METRICS = {
-  pm25: { label: "PM2.5", unit: "µg/m³", lvl: (v) => level(v, 12, 35), dp: 0 },
-  co2: { label: "CO₂", unit: "ppm", lvl: (v) => level(v, 800, 1200), dp: 0 },
-  voc: { label: "VOC", unit: "ppb", lvl: (v) => level(v, 220, 660), dp: 0 },
-  temperature: { label: "Temp", unit: "°", lvl: () => null, dp: 1 },
-  humidity: {
-    label: "Humidity",
-    unit: "%",
-    lvl: (v) => (v == null ? null : v < 30 || v > 65 ? 1 : 0),
-    dp: 0,
-  },
+const AIR_LEVEL = {
+  pm25: (v) => level(v, 12, 35),
+  co2: (v) => level(v, 800, 1200),
+  voc: (v) => level(v, 220, 660),
 };
 
 function roomAir(r) {
-  const v = Object.fromEntries(Object.keys(AIR_METRICS).map((k) => [k, num(r[k])]));
-  const lv = Object.fromEntries(Object.entries(AIR_METRICS).map(([k, m]) => [k, m.lvl(v[k])]));
-  const rated = [lv.pm25, lv.co2, lv.voc].filter((x) => x != null);
-  const overall = rated.length ? Math.max(...rated) : null;
-  const tip =
-    lv.co2 === 2
-      ? "Stuffy — open a window"
-      : lv.pm25 === 2
-        ? "Lots of particles — run the purifier"
-        : lv.co2 === 1
-          ? "CO₂ rising — let some air in"
-          : lv.pm25 === 1
-            ? "Some particles in the air"
-            : lv.voc >= 1
-              ? "Some chemicals in the air — ventilate"
-              : v.humidity != null && v.humidity < 30
-                ? "Air is quite dry"
-                : v.humidity != null && v.humidity > 65
-                  ? "Quite humid in here"
-                  : overall === 0
-                    ? "Fresh and clean"
-                    : "";
-  return { v, lv, overall, tip };
+  const v = Object.fromEntries(
+    ["pm25", "co2", "voc", "temperature", "humidity"].map((k) => [k, num(r[k])]),
+  );
+  const lv = Object.fromEntries(Object.entries(AIR_LEVEL).map(([k, lvl]) => [k, lvl(v[k])]));
+  const rated = Object.values(lv).filter((x) => x != null);
+  return { v, lv, overall: rated.length ? Math.max(...rated) : null };
 }
 
 // The card: each room's day of CO₂ as a line (on one shared scale, so the rooms compare), its mood word and colour,

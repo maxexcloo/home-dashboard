@@ -46,9 +46,8 @@ export const C = {
   },
 
   // Clock + weather per city. The first city sets the date shown on the dashboard.
-  // lat/lon drive each tile's sunrise-to-sunset colour wash. dateStyle "ko" shows the date
-  // Korean-style (OCT · 21 · 수요일); "ko-full" shows it all in Korean (10월 21일 수요일);
-  // otherwise WED · 21 · OCT. landmark puts a little pixel landmark at the foot of
+  // lat/lon drive each tile's sunrise-to-sunset colour wash. dateStyle "ko-full" shows the date
+  // in Korean (10월 21일 수요일); otherwise WED · 21 · OCT. landmark puts a little pixel landmark at the foot of
   // the weather stub: "bridge" (Harbour Bridge), "opera", "tower" (N Seoul Tower) or "gate" (Gwanghwamun).
   // Add a weather entity per city (e.g. Met.no or OpenWeatherMap integration, one per location).
   // forecastCondition: the entity's condition is the day's forecast, not the weather now (the Bureau of
@@ -56,7 +55,6 @@ export const C = {
   cities: [
     {
       label: "Sydney",
-      flag: "🇦🇺",
       tz: "Australia/Sydney",
       lat: -33.87,
       lon: 151.21,
@@ -66,7 +64,6 @@ export const C = {
     },
     {
       label: "Seoul",
-      flag: "🇰🇷",
       tz: "Asia/Seoul",
       lat: 37.57,
       lon: 126.98,
@@ -206,8 +203,6 @@ export const C = {
   //  - state = minutes until due
   transport: [
     // Routes with the same title share one heading on the card.
-    // dimWithinMins: departures this many minutes away or fewer show dimmed: no time left to get there.
-    // blinkWithinMins: the next departure you can still catch blinks its dot when it is this close.
     // amberUnderMins: the minutes in the bubble over the ferry or train turn amber when it's less than this
     // many minutes away (further out they're soft white, like "MIN").
     // blinkUnderMins: the minutes in the bubble over the ferry or train blink when it's less than this many
@@ -216,50 +211,34 @@ export const C = {
     // and its little ferry or train comes in from the other side, through the home stop, and on out that way.
     {
       title: "Ferry",
-      icon: "ship",
-      color: "blue",
       to: S["transport-ferry-1-to"],
       heading: "left",
       amberUnderMins: 11,
       blinkUnderMins: 7,
-      dimWithinMins: 5,
-      blinkWithinMins: 10,
       entities: trips("ferry-1"),
     },
     {
       title: "Ferry",
-      icon: "ship",
-      color: "blue",
       to: S["transport-ferry-2-to"],
       heading: "right",
       amberUnderMins: 11,
       blinkUnderMins: 7,
-      dimWithinMins: 5,
-      blinkWithinMins: 10,
       entities: trips("ferry-2"),
     },
     {
       title: "Train",
-      icon: "train",
-      color: "purple",
       to: S["transport-train-1-to"],
       heading: "left",
       amberUnderMins: 15,
       blinkUnderMins: 10,
-      dimWithinMins: 10,
-      blinkWithinMins: 10,
       entities: trips("train-1"),
     },
     {
       title: "Train",
-      icon: "train",
-      color: "purple",
       to: S["transport-train-2-to"],
       heading: "right",
       amberUnderMins: 15,
       blinkUnderMins: 10,
-      dimWithinMins: 10,
-      blinkWithinMins: 10,
       entities: trips("train-2"),
     },
   ],
